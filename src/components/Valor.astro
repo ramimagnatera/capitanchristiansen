@@ -1,0 +1,11 @@
+---
+import { esPendiente } from '../lib/formato';
+
+interface Props {
+	valor: string | number;
+}
+
+const { valor } = Astro.props;
+---
+
+{esPendiente(valor) ? <span class="pendiente" title="Dato sin confirmar">{valor}</span> : valor}

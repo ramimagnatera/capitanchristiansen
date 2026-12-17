@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+import Cabecera from '../components/Cabecera.astro';
+import Pie from '../components/Pie.astro';
+import { escuela } from '../lib/escuela';
+
+interface Props {
+	/** Title completo de la página. */
+	titulo: string;
+	/** Meta description propia de la página. */
+	descripcion: string;
+	/** Datos estructurados schema.org adicionales para esta página. */
+	jsonLd?: Record<string, unknown>[];
+}
+
+const { titulo, descripcion, jsonLd = [] } = Astro.props;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+
+const organizacion = {
+	'@context': 'https://schema.org',
+	'@type': 'EducationalOrganization',
+	'@id': new URL('/#escuela', Astro.site).href,
+	name: escuela.nombre,
+	url: new URL('/', Astro.site).href,
+	email: escuela.correo,
+	telephone: escuela.whatsappVisible.replace(/\s/g, ''),
+	address: { '@type': 'PostalAddress', addressLocality: escuela.ciudad, addressCountry: 'CL' },
+	areaServed: 'Chile',
+	sameAs: [escuela.instagram.url],
+};
+---
+
+<!doctype html>
+<html lang="es-CL" class="no-js">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<script is:inline>
+			document.documentElement.classList.replace('no-js', 'js');
+		</script>
+		<title>{titulo}</title>
+		<meta name="description" content={descripcion} />
+		<link rel="canonical" href={canonica} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="theme-color" content="#FFFFFF" />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:locale" content="es_CL" />
+		<meta property="og:site_name" content={escuela.nombre} />
+		<meta property="og:title" content={titulo} />
+		<meta property="og:description" content={descripcion} />
+		<meta property="og:url" content={canonica} />
+		<!-- PENDIENTE_IMAGEN_OG: agregar og:image de 1200×630 cuando exista la fotografía. -->
+
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+		/>
+
+		<script type="application/ld+json" set:html={JSON.stringify([organizacion, ...jsonLd])} />
+	</head>
+	<body>
+		<a class="saltar" href="#contenido">Saltar al contenido</a>
+		<Cabecera />
+		<main id="contenido">
+			<slot />
+		</main>
+		<Pie />
+
+		<script is:inline>
+			(() => {
+				const elementos = document.querySelectorAll('.revelar');
+				if (!('IntersectionObserver' in window)) {
+					elementos.forEach((el) => el.classList.add('visible'));
+					return;
+				}
+				const observador = new IntersectionObserver(
+					(entradas) => {
+						for (const e of entradas) {
+							if (e.isIntersecting) {
+								e.target.classList.add('visible');
+								observador.unobserve(e.target);
+							}
+						}
+					},
+					{ rootMargin: '0px 0px -8% 0px' },
+				);
+				elementos.forEach((el) => observador.observe(el));
+			})();
+		</script>
+	</body>
+</html>

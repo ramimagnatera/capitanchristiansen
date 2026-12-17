@@ -1,0 +1,90 @@
+---
+import Valor from './Valor.astro';
+import { comunes } from '../lib/escuela';
+
+interface Props {
+	/** Requisito de asistencia para entrar a la nómina del examen. Puede ser un marcador PENDIENTE_*. */
+	asistenciaMinima: string;
+	/** Solo los cursos con programa por unidades tienen evaluación al cierre de cada unidad. */
+	evaluacionPorUnidad?: boolean;
+}
+
+const { asistenciaMinima, evaluacionPorUnidad = true } = Astro.props;
+const pasos = evaluacionPorUnidad ? 3 : 2;
+---
+
+<ol class="pasos" style={`--pasos: ${pasos}`}>
+	{
+		evaluacionPorUnidad && (
+			<li class="paso">
+				<span class="paso__num">Paso 1</span>
+				<h3>Evaluación por unidad</h3>
+				<p>{comunes.evaluacion}</p>
+			</li>
+		)
+	}
+	<li class="paso">
+		<span class="paso__num">Paso {pasos - 1}</span>
+		<h3>Asistencia mínima</h3>
+		<p><Valor valor={asistenciaMinima} /> {comunes.nomina}</p>
+	</li>
+	<li class="paso paso--final">
+		<span class="paso__num">Paso {pasos}</span>
+		<h3>Examen oficial</h3>
+		<p>{comunes.examen}</p>
+	</li>
+</ol>
+<p class="arancel">{comunes.arancelExamen}</p>
+
+<style>
+	.pasos {
+		list-style: none;
+		display: grid;
+		gap: 1rem;
+	}
+	@media (min-width: 48rem) {
+		.pasos {
+			grid-template-columns: repeat(var(--pasos), 1fr);
+		}
+	}
+	.paso {
+		padding: 1.5rem;
+		border: 1px solid var(--linea);
+		background: var(--blanco);
+	}
+	.paso--final {
+		background: var(--azul);
+		border-color: var(--azul);
+		color: var(--blanco);
+		box-shadow: inset 0 3px 0 var(--naranja);
+	}
+	.paso__num {
+		display: block;
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--naranja-texto);
+		margin-bottom: 0.6rem;
+	}
+	.paso--final .paso__num {
+		color: var(--naranja);
+	}
+	.paso h3 {
+		font-size: 1.3rem;
+	}
+	.paso p {
+		margin: 0;
+		color: var(--gris);
+		font-size: 0.97rem;
+	}
+	.paso--final p {
+		color: var(--blanco-suave);
+	}
+	.arancel {
+		margin: 1.5rem 0 0;
+		max-width: 46rem;
+		color: var(--gris);
+		font-size: 0.95rem;
+	}
+</style>

@@ -1,0 +1,197 @@
+---
+import Base from '../layouts/Base.astro';
+import BotonWhatsapp from '../components/BotonWhatsapp.astro';
+import { escuela, comunes } from '../lib/escuela';
+import { mensajes } from '../lib/whatsapp';
+
+/**
+ * Preguntas frecuentes armadas solo con datos del brief. Las respuestas se
+ * escriben como texto plano para poder reutilizarlas en los datos estructurados.
+ */
+const preguntas: { pregunta: string; respuesta: string }[] = [
+	{
+		pregunta: '¿Necesito experiencia previa para el curso de Patrón Deportivo de Bahía?',
+		respuesta:
+			'No. Está dirigido a quienes quieren obtener su primera licencia náutica deportiva y no se exige licencia previa.',
+	},
+	{
+		pregunta: '¿Cuál es la edad mínima?',
+		respuesta:
+			'Para Patrón Deportivo de Bahía, 14 años cumplidos. Los menores de edad requieren autorización escrita del padre, madre o guardador.',
+	},
+	{
+		pregunta: '¿Qué necesito para el curso de Capitán Deportivo Costero?',
+		respuesta:
+			'Tener la licencia de Patrón Deportivo de Bahía vigente, certificado médico en el formato exigido por DIRECTEMAR, y cédula de identidad vigente y Clave Única para rendir el examen.',
+	},
+	{
+		pregunta: '¿Las clases son presenciales?',
+		respuesta:
+			'En Patrón Deportivo de Bahía y Capitán Deportivo Costero, la teoría es en línea por Google Meet y las sesiones quedan grabadas y disponibles; las prácticas se realizan a bordo. En Patrón de Lancha Deportivo, la teoría es a bordo del velero Akun, la práctica en bote zodiac y el repaso en línea.',
+	},
+	{
+		pregunta: '¿Dónde y cuándo son las prácticas?',
+		respuesta:
+			'En Patrón Deportivo de Bahía y Capitán Deportivo Costero, a bordo del velero Akun, un CP26 de 26 pies, con embarque en Muelle Barón, Valparaíso. Cada curso tiene dos modalidades de práctica: en bahía, regular (3 prácticas de 3 horas) o intensiva (1 día completo); en costero, travesía de fin de semana de Valparaíso a Quintero o regular. La modalidad la define la Escuela para cada curso y se publica junto a la fecha. Las fechas se acuerdan con el grupo durante el curso, según las condiciones del mar y la autorización de la Autoridad Marítima.',
+	},
+	{
+		pregunta: '¿Cuántos alumnos hay por curso?',
+		respuesta: 'Máximo 5 alumnos por curso, en todos los cursos.',
+	},
+	{
+		pregunta: '¿Qué pasa si falto a una clase?',
+		respuesta:
+			'En Patrón Deportivo de Bahía y Capitán Deportivo Costero, las sesiones teóricas quedan grabadas. Para que la Escuela te inscriba en la nómina del examen debes asistir al menos a 6 de las 8 sesiones teóricas.',
+	},
+	{
+		pregunta: '¿Cómo es el examen?',
+		respuesta:
+			'Se rinde ante la Autoridad Marítima en su plataforma oficial, con Clave Única.',
+	},
+	{
+		pregunta: '¿Cuánto cuesta el examen?',
+		respuesta: comunes.arancelExamen,
+	},
+	{
+		pregunta: '¿La Escuela asegura la aprobación del examen?',
+		respuesta:
+			'No. La Escuela prepara al alumno y lo presenta ante la Autoridad Marítima. La aprobación y la emisión de la licencia dependen de la Autoridad Marítima.',
+	},
+];
+
+const faq = {
+	'@context': 'https://schema.org',
+	'@type': 'FAQPage',
+	mainEntity: preguntas.map((p) => ({
+		'@type': 'Question',
+		name: p.pregunta,
+		acceptedAnswer: { '@type': 'Answer', text: p.respuesta },
+	})),
+};
+---
+
+<Base
+	titulo="Contacto y preguntas frecuentes · Escuela Náutica Capitán Christiansen"
+	descripcion="Consulta por los cursos de licencia náutica en Valparaíso por WhatsApp o correo. Requisitos, prácticas, asistencia y examen ante la Autoridad Marítima."
+	jsonLd={[faq]}
+>
+	<section class="banda banda--oscura banda--carta">
+		<div class="contenedor contacto">
+			<div class="lectura">
+				<span class="antetitulo">Contacto</span>
+				<h1>Conversemos sobre tu curso</h1>
+				<p class="entrada">La forma más rápida de consultar es por WhatsApp.</p>
+				<div class="acciones">
+					<BotonWhatsapp mensaje={mensajes.header} texto="Escribir por WhatsApp" />
+				</div>
+			</div>
+			<dl class="canales">
+				<div>
+					<dt>WhatsApp</dt>
+					<dd>{escuela.whatsappVisible}</dd>
+				</div>
+				<div>
+					<dt>Correo</dt>
+					<dd><a href={`mailto:${escuela.correo}`}>{escuela.correo}</a></dd>
+				</div>
+				<div>
+					<dt>Instagram</dt>
+					<dd><a href={escuela.instagram.url} target="_blank" rel="noopener">{escuela.instagram.usuario}</a></dd>
+				</div>
+				<div>
+					<dt>Prácticas</dt>
+					<dd>Muelle Barón, Valparaíso</dd>
+				</div>
+			</dl>
+		</div>
+	</section>
+
+	<section class="banda banda--clara" aria-labelledby="titulo-preguntas">
+		<div class="contenedor">
+			<header class="encabezado">
+				<span class="antetitulo">Preguntas frecuentes</span>
+				<h2 id="titulo-preguntas">Antes de inscribirte</h2>
+			</header>
+			<div class="preguntas">
+				{
+					preguntas.map((p) => (
+						<details class="pregunta">
+							<summary>{p.pregunta}</summary>
+							<p>{p.respuesta}</p>
+						</details>
+					))
+				}
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.contacto {
+		display: grid;
+		gap: 2.5rem;
+	}
+	@media (min-width: 52rem) {
+		.contacto {
+			grid-template-columns: 1.2fr 1fr;
+			gap: 4rem;
+			align-items: end;
+		}
+	}
+	.canales {
+		margin: 0;
+		border-top: 1px solid var(--linea-oscura);
+	}
+	.canales div {
+		display: grid;
+		grid-template-columns: 7rem 1fr;
+		gap: 1rem;
+		padding-block: 0.75rem;
+		border-bottom: 1px solid var(--linea-oscura);
+	}
+	.canales dt {
+		color: var(--blanco-suave);
+	}
+	.canales dd {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.preguntas {
+		max-width: 46rem;
+		border-top: 1px solid var(--linea);
+	}
+	.pregunta {
+		border-bottom: 1px solid var(--linea);
+	}
+	.pregunta summary {
+		position: relative;
+		padding: 1.1rem 2.5rem 1.1rem 0;
+		cursor: pointer;
+		list-style: none;
+		font-family: var(--fuente-titulos);
+		font-size: 1.15rem;
+		line-height: 1.35;
+	}
+	.pregunta summary::-webkit-details-marker {
+		display: none;
+	}
+	.pregunta summary::after {
+		content: '+';
+		position: absolute;
+		right: 0.25rem;
+		top: 0.95rem;
+		font-family: var(--fuente-cuerpo);
+		font-size: 1.5rem;
+		line-height: 1;
+		color: var(--naranja-texto);
+	}
+	.pregunta[open] summary::after {
+		content: '−';
+	}
+	.pregunta p {
+		max-width: var(--ancho-lectura);
+		padding-bottom: 1.1rem;
+		margin: 0;
+	}
+</style>

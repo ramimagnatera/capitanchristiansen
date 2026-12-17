@@ -1,0 +1,124 @@
+---
+import Logo from './Logo.astro';
+import { escuela } from '../lib/escuela';
+import { enlaceWhatsapp, mensajes } from '../lib/whatsapp';
+import { obtenerCursos } from '../lib/cursos';
+
+const cursos = await obtenerCursos();
+---
+
+<footer class="pie">
+	<div class="contenedor pie__grilla">
+		<div class="pie__marca">
+			<Logo variante="sello" id="sello-pie" class="pie__logo" />
+			<p class="pie__nombre">{escuela.nombre}</p>
+			<p class="pie__texto">
+				Entidad de capacitación náutica deportiva autorizada por la Autoridad Marítima. {escuela.ciudad}, Chile.
+			</p>
+		</div>
+
+		<nav aria-label="Cursos">
+			<p class="pie__titulo">Cursos</p>
+			<ul>
+				{
+					cursos.map((c) => (
+						<li>
+							<a href={`/cursos/${c.slug}/`}>{c.nombre}</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+
+		<div>
+			<p class="pie__titulo">Contacto</p>
+			<ul>
+				<li>
+					<a href={enlaceWhatsapp(mensajes.header)} target="_blank" rel="noopener">
+						WhatsApp {escuela.whatsappVisible}
+					</a>
+				</li>
+				<li><a href={`mailto:${escuela.correo}`}>{escuela.correo}</a></li>
+				<li>
+					<a href={escuela.instagram.url} target="_blank" rel="noopener">
+						Instagram {escuela.instagram.usuario}
+					</a>
+				</li>
+			</ul>
+		</div>
+	</div>
+
+	<div class="contenedor pie__base">
+		<p>© {new Date().getFullYear()} {escuela.nombre}</p>
+		<p>
+			¿Buscas un paseo en velero? Visita <a href={escuela.naveguemos} rel="noopener">naveguemos.cl</a>
+		</p>
+	</div>
+</footer>
+
+<style>
+	.pie {
+		background: var(--azul-noche);
+		color: var(--blanco-suave);
+		font-size: 0.95rem;
+		padding-block: 3.5rem 1.5rem;
+		border-top: 1px solid var(--linea-oscura);
+	}
+	.pie a {
+		color: var(--blanco);
+		text-decoration: none;
+	}
+	.pie a:hover {
+		text-decoration: underline;
+	}
+	.pie ul {
+		list-style: none;
+		display: grid;
+		gap: 0.45rem;
+	}
+	.pie__grilla {
+		display: grid;
+		gap: 2.25rem;
+	}
+	@media (min-width: 48rem) {
+		.pie__grilla {
+			grid-template-columns: 1.4fr 1fr 1fr;
+		}
+	}
+	.pie__marca :global(.pie__logo) {
+		width: 7.5rem;
+		margin-bottom: 1.25rem;
+	}
+	.pie__nombre {
+		font-family: var(--fuente-titulos);
+		font-size: 1.3rem;
+		color: var(--blanco);
+		margin-bottom: 0.5rem;
+	}
+	.pie__texto {
+		max-width: 22rem;
+	}
+	.pie__titulo {
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		margin-bottom: 0.75rem;
+	}
+	.pie__base {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem 2rem;
+		margin-top: 3rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--linea-oscura);
+		font-size: 0.85rem;
+	}
+	.pie__base p {
+		margin: 0;
+	}
+	.pie__base a {
+		text-decoration: underline;
+	}
+</style>

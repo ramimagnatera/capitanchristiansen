@@ -1,16 +1,509 @@
 ---
+import Base from '../layouts/Base.astro';
+import BotonWhatsapp from '../components/BotonWhatsapp.astro';
+import ComoFunciona from '../components/ComoFunciona.astro';
+import Imagen from '../components/Imagen.astro';
+import ProximasFechas from '../components/ProximasFechas.astro';
+import TarjetaCurso from '../components/TarjetaCurso.astro';
+import TarjetaPaquete from '../components/TarjetaPaquete.astro';
+import Valor from '../components/Valor.astro';
+import { admiteInscripcion, obtenerCohortes, obtenerCursos, obtenerPaquetes } from '../lib/cursos';
+import { escuela } from '../lib/escuela';
+import { fechaIso, formatearFecha, formatearPrecio } from '../lib/formato';
+import { mensajes } from '../lib/whatsapp';
+
+const cursos = await obtenerCursos();
+const cohortes = await obtenerCohortes();
+const paquetes = await obtenerPaquetes();
+const proxima = cohortes.find(admiteInscripcion) ?? cohortes[0];
+const cursoProxima = proxima && cursos.find((c) => c.slug === proxima.cursoSlug);
+const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const requisitoPrevio = (c: (typeof cursos)[number]) =>
+	c.requisitoPrevio === null ? 'Ninguna. Es la primera licencia deportiva.' : (c.requisitoPrevio ?? c.requisitos[0] ?? '');
+
+const datos = [
+	{ etiqueta: 'Entidad', valor: 'Autorizada por la Autoridad Marítima' },
+	{ etiqueta: 'Grupos', valor: 'Máximo 5 alumnos por curso' },
+	{ etiqueta: 'Prácticas', valor: 'Velero Akun, desde Muelle Barón' },
+	{ etiqueta: 'Instructor', valor: `${escuela.instructor.nombre}, ${escuela.instructor.cargo}` },
+];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base
+	titulo="Licencia náutica en Valparaíso · Escuela Náutica Capitán Christiansen"
+	descripcion="Cursos de Patrón Deportivo de Bahía, Capitán Deportivo Costero y Patrón de Lancha Deportivo en Valparaíso. Programa, modalidades de práctica, requisitos y próximas fechas. Entidad autorizada por la Autoridad Marítima."
+>
+	<section class="banda banda--oscura banda--carta portada">
+		<div class="contenedor portada__grilla">
+			<div>
+				<span class="antetitulo">Valparaíso · Entidad autorizada por la Autoridad Marítima</span>
+				<h1>Cursos para licencias náuticas deportivas en Valparaíso</h1>
+				<p class="entrada">
+					Preparamos y presentamos a nuestros alumnos al examen de la Autoridad Marítima para las licencias de Patrón
+					Deportivo de Bahía, Capitán Deportivo Costero y Patrón de Lancha Deportivo.
+				</p>
+				<div class="acciones">
+					<a class="boton" href="#licencias">Ver los cursos</a>
+					<BotonWhatsapp mensaje={mensajes.header} secundario />
+				</div>
+			</div>
+
+			<aside class="proximo superficie" aria-labelledby="titulo-proximo">
+				<p class="proximo__etiqueta" id="titulo-proximo">Próximo curso</p>
+				{
+					proxima && cursoProxima ? (
+						<>
+							<p class="proximo__fecha">
+								<time datetime={fechaIso(proxima.fechaInicio)}>{mayuscula(formatearFecha(proxima.fechaInicio))}</time>
+							</p>
+							<p class="proximo__curso">
+								<a href={`/cursos/${cursoProxima.slug}/`}>{cursoProxima.nombre}</a>
+							</p>
+							<dl class="proximo__datos">
+								<div>
+									<dt>Modalidad</dt>
+									<dd>{proxima.modalidad.nombre}</dd>
+								</div>
+								<div>
+									<dt>Cupos</dt>
+									<dd>
+										{proxima.cuposDisponibles} de {proxima.cuposTotales}
+									</dd>
+								</div>
+								<div>
+									<dt>Precio</dt>
+									<dd>{formatearPrecio(proxima.precio)}</dd>
+								</div>
+							</dl>
+							{admiteInscripcion(proxima) ? (
+								<BotonWhatsapp
+									mensaje={mensajes.cohorteAbierta(proxima.fechaInicio, proxima.modalidad.nombre)}
+									texto="Reservar mi cupo"
+									class="proximo__accion"
+								/>
+							) : (
+								<BotonWhatsapp mensaje={mensajes.sinCohorteAbierta} texto="Avísenme del próximo curso" class="proximo__accion" />
+							)}
+							<a class="proximo__mas" href="#fechas">
+								Ver todas las fechas
+							</a>
+						</>
+					) : (
+						<>
+							<p class="proximo__vacio">Por ahora no hay fechas publicadas.</p>
+							<BotonWhatsapp mensaje={mensajes.sinCohorteAbierta} texto="Avísenme del próximo curso" class="proximo__accion" />
+						</>
+					)
+				}
+			</aside>
+		</div>
+
+		<div class="contenedor">
+			<dl class="datos">
+				{
+					datos.map((d) => (
+						<div>
+							<dt>{d.etiqueta}</dt>
+							<dd>{d.valor}</dd>
+						</div>
+					))
+				}
+			</dl>
+		</div>
+	</section>
+
+	<section class="banda banda--alterna" id="licencias" aria-labelledby="titulo-licencias">
+		<div class="contenedor">
+			<header class="encabezado">
+				<span class="antetitulo">Cursos</span>
+				<h2 id="titulo-licencias">Elige tu licencia</h2>
+				<p class="tenue">
+					El Patrón Deportivo de Bahía es la primera licencia deportiva y no exige experiencia previa. El Capitán Deportivo
+					Costero exige tenerla vigente. El Patrón de Lancha Deportivo habilita para embarcaciones menores a motor.
+				</p>
+			</header>
+
+			<div class="comparacion" role="region" aria-label="Comparación de cursos" tabindex="0">
+				<table>
+					<thead>
+						<tr>
+							<td></td>
+							{
+								cursos.map((c) => (
+									<th scope="col">
+										<span class="comparacion__sigla">{c.sigla ?? 'Lancha'}</span>
+										<a href={`/cursos/${c.slug}/`}>{c.nombre}</a>
+									</th>
+								))
+							}
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="row">Habilita para</th>
+							{cursos.map((c) => <td>{mayuscula(c.queHabilita)}</td>)}
+						</tr>
+						<tr>
+							<th scope="row">Licencia previa</th>
+							{
+								cursos.map((c) => (
+									<td>
+										<Valor valor={requisitoPrevio(c)} />
+									</td>
+								))
+							}
+						</tr>
+						<tr>
+							<th scope="row">Teoría</th>
+							{cursos.map((c) => <td>{mayuscula(c.estructuraTeorica)}</td>)}
+						</tr>
+						<tr>
+							<th scope="row">Práctica</th>
+							{
+								cursos.map((c) => (
+									<td>
+										<ul class="comparacion__modalidades">
+											{c.modalidades.map((m) => (
+												<li>
+													<strong>{m.nombre}:</strong> {m.practica}
+												</li>
+											))}
+										</ul>
+									</td>
+								))
+							}
+						</tr>
+						<tr>
+							<th scope="row">Programa</th>
+							{
+								cursos.map((c) => (
+									<td>{c.programaCompleto ? `${c.unidades.length} unidades publicadas` : 'Temas publicados; programa completo al consultar'}</td>
+								))
+							}
+						</tr>
+						<tr class="comparacion__precio">
+							<th scope="row">Precio</th>
+							{cursos.map((c) => <td>{formatearPrecio(c.precio)}</td>)}
+						</tr>
+					</tbody>
+					<tfoot>
+						<tr>
+							<td></td>
+							{
+								cursos.map((c) => (
+									<td>
+										<a class="boton" href={`/cursos/${c.slug}/`}>
+											Ver programa
+										</a>
+									</td>
+								))
+							}
+						</tr>
+					</tfoot>
+				</table>
+			</div>
+
+			<div class="tarjetas">
+				{cursos.map((curso) => <TarjetaCurso curso={curso} />)}
+			</div>
+
+			{
+				paquetes.map((p) => (
+					<div class="ruta">
+						<TarjetaPaquete paquete={p} />
+					</div>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="banda banda--clara" aria-labelledby="titulo-metodo">
+		<div class="contenedor">
+			<header class="encabezado">
+				<span class="antetitulo">Del curso a la licencia</span>
+				<h2 id="titulo-metodo">Cómo se llega al examen</h2>
+				<p class="tenue">
+					La Escuela prepara y presenta al alumno; la aprobación y la emisión de la licencia dependen de la Autoridad
+					Marítima.
+				</p>
+			</header>
+			<ComoFunciona asistenciaMinima="En bahía y costero, asistir al menos a 6 de las 8 sesiones teóricas." />
+		</div>
+	</section>
+
+	<section class="banda banda--oscura" id="fechas" aria-labelledby="titulo-fechas">
+		<div class="contenedor">
+			<header class="encabezado">
+				<span class="antetitulo">Calendario</span>
+				<h2 id="titulo-fechas">Próximas fechas</h2>
+			</header>
+			<ProximasFechas cohortes={cohortes} cursos={cursos} />
+		</div>
+	</section>
+
+	<section class="banda banda--clara" aria-labelledby="titulo-nombre">
+		<div class="contenedor nombre">
+			<Imagen
+				id="PENDIENTE_IMAGEN_CHRISTIANSEN"
+				descripcion="Retrato histórico del capitán Oluf Christiansen Lund"
+				proporcion="4:5"
+				tamano="1200×1500"
+				class="nombre__imagen"
+			/>
+			<div class="lectura">
+				<span class="antetitulo">El nombre</span>
+				<h2 id="titulo-nombre">Capitán Oluf Christiansen Lund</h2>
+				<p class="entrada">
+					En 1925 fundó el Cuerpo de Voluntarios de los Botes Salvavidas de Valparaíso, la primera institución de
+					rescate marítimo de Chile y Sudamérica. La Escuela lleva su nombre.
+				</p>
+				<p><a class="enlace-flecha" href="/escuela/">Conocer la Escuela</a></p>
+			</div>
+		</div>
+	</section>
+
+	<section class="banda banda--oscura banda--ajustada">
+		<div class="contenedor cierre">
+			<p class="entrada">¿Dudas sobre qué curso tomar o cuándo empieza el próximo? Escríbenos.</p>
+			<BotonWhatsapp mensaje={mensajes.header} />
+		</div>
+	</section>
+</Base>
+
+<style>
+	.portada {
+		padding-bottom: 0;
+	}
+	.portada__grilla {
+		display: grid;
+		gap: 2.5rem;
+		align-items: center;
+	}
+	@media (min-width: 60rem) {
+		.portada__grilla {
+			grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+			gap: 4.5rem;
+		}
+	}
+	.portada h1 {
+		max-width: 16ch;
+	}
+	.portada .entrada {
+		max-width: 36rem;
+	}
+
+	/* Próximo curso */
+	.proximo {
+		padding: 1.5rem;
+		border: 1px solid var(--linea);
+		border-top: 3px solid var(--naranja);
+		background: var(--blanco);
+	}
+	.proximo__etiqueta {
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--naranja-texto);
+		margin-bottom: 0.5rem;
+	}
+	.proximo__fecha {
+		font-family: var(--fuente-titulos);
+		font-weight: 600;
+		font-size: 2.2rem;
+		line-height: 1.1;
+		margin: 0;
+	}
+	.proximo__curso {
+		font-size: 1.05rem;
+		margin: 0.25rem 0 1rem;
+	}
+	.proximo__curso a {
+		color: var(--azul);
+		font-weight: 600;
+	}
+	.proximo__datos {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		margin: 0 0 1.25rem;
+		border-block: 1px solid var(--linea);
+	}
+	.proximo__datos div {
+		padding: 0.65rem 0;
+	}
+	.proximo__datos div + div {
+		padding-left: 0.9rem;
+		border-left: 1px solid var(--linea);
+	}
+	.proximo__datos dt {
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--gris);
+	}
+	.proximo__datos dd {
+		margin: 0;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+	.proximo :global(.proximo__accion) {
+		width: 100%;
+	}
+	.proximo__mas {
+		display: block;
+		margin-top: 0.75rem;
+		text-align: center;
+		font-size: 0.9rem;
+	}
+	.proximo__vacio {
+		color: var(--gris);
+	}
+
+	/* Datos de la Escuela */
+	.datos {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+		margin: clamp(2.5rem, 6vw, 4rem) 0 0;
+		border-top: 1px solid var(--linea-oscura);
+	}
+	.datos div {
+		padding: 1.1rem 1.25rem 1.25rem 0;
+	}
+	.datos dt {
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--naranja-claro);
+		margin-bottom: 0.2rem;
+	}
+	.datos dd {
+		margin: 0;
+		font-weight: 500;
+		line-height: 1.4;
+	}
+
+	/* Comparación: tabla en escritorio, tarjetas en móvil */
+	.comparacion {
+		display: none;
+	}
+	@media (min-width: 60rem) {
+		.comparacion {
+			display: block;
+			overflow-x: auto;
+		}
+		.tarjetas {
+			display: none;
+		}
+	}
+	.comparacion table {
+		width: 100%;
+		border-collapse: collapse;
+		table-layout: fixed;
+		background: var(--blanco);
+		border: 1px solid var(--linea);
+	}
+	.comparacion th,
+	.comparacion td {
+		text-align: left;
+		vertical-align: top;
+		padding: 0.95rem 1.25rem;
+		border-bottom: 1px solid var(--linea);
+		font-size: 0.95rem;
+		line-height: 1.5;
+	}
+	.comparacion thead th {
+		border-top: 3px solid var(--naranja);
+		font-family: var(--fuente-titulos);
+		font-weight: 600;
+		font-size: 1.3rem;
+		line-height: 1.2;
+		padding-block: 1.25rem;
+	}
+	.comparacion thead a {
+		color: var(--azul);
+		text-decoration: none;
+	}
+	.comparacion thead a:hover {
+		text-decoration: underline;
+	}
+	.comparacion__sigla {
+		display: block;
+		font-family: var(--fuente-cuerpo);
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--naranja-texto);
+		margin-bottom: 0.3rem;
+	}
+	.comparacion tbody th {
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--gris);
+	}
+	.comparacion thead td,
+	.comparacion tbody th {
+		width: 10rem;
+	}
+	.comparacion__modalidades {
+		list-style: none;
+		display: grid;
+		gap: 0.4rem;
+	}
+	.comparacion__precio td {
+		font-family: var(--fuente-titulos);
+		font-weight: 600;
+		font-size: 1.5rem;
+	}
+	.comparacion tfoot td {
+		border-bottom: 0;
+		padding-block: 1.25rem;
+	}
+
+	@media (max-width: 59.99rem) {
+		.tarjetas {
+			display: grid;
+			gap: 1rem;
+		}
+	}
+	@media (min-width: 40rem) and (max-width: 59.99rem) {
+		.tarjetas {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+	.ruta {
+		margin-top: 1.5rem;
+	}
+
+	/* El nombre */
+	.nombre {
+		display: grid;
+		gap: 2rem;
+		align-items: center;
+	}
+	@media (min-width: 52rem) {
+		.nombre {
+			grid-template-columns: minmax(0, 20rem) 1fr;
+			gap: 4rem;
+		}
+	}
+	.nombre :global(.nombre__imagen) {
+		max-width: 20rem;
+	}
+
+	.cierre {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem 2rem;
+	}
+	.cierre p {
+		margin: 0;
+	}
+</style>

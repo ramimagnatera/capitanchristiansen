@@ -1,0 +1,101 @@
+---
+/**
+ * Logo de la Escuela en vector.
+ * - «simbolo»: salvavidas con velero. Cabecera, favicon y tamaños chicos.
+ * - «sello»: el salvavidas dentro de una banda con el nombre. Usos institucionales.
+ * El texto del sello se dibuja con Fraunces, la tipografía de títulos del sitio.
+ */
+interface Props {
+	variante?: 'simbolo' | 'sello';
+	/** Prefijo único si hay más de un sello en la página. */
+	id?: string;
+	class?: string;
+	/** Texto alternativo. Vacío cuando el logo acompaña al nombre escrito y es decorativo. */
+	titulo?: string;
+}
+
+const { variante = 'simbolo', id = 'sello', class: clase, titulo = 'Escuela Náutica Capitán Christiansen' } = Astro.props;
+
+const punto = (c: number, r: number, grados: number) => {
+	const a = (grados * Math.PI) / 180;
+	return `${(c + r * Math.cos(a)).toFixed(2)} ${(c + r * Math.sin(a)).toFixed(2)}`;
+};
+/** Arco de `desde` a `hasta` en grados (0 = derecha); sentido horario si hasta > desde. */
+const arco = (c: number, r: number, desde: number, hasta: number) => {
+	const horario = hasta > desde ? 1 : 0;
+	const grande = Math.abs(hasta - desde) > 180 ? 1 : 0;
+	return `M ${punto(c, r, desde)} A ${r} ${r} 0 ${grande} ${horario} ${punto(c, r, hasta)}`;
+};
+
+const salvavidas = (c: number, rMedio: number, ancho: number, franja: number) => ({
+	rMedio,
+	ancho,
+	franjas: [45, 135, 225, 315].map((g) => arco(c, rMedio, g - franja / 2, g + franja / 2)),
+});
+
+const esSello = variante === 'sello';
+const C = esSello ? 120 : 60;
+const anillo = esSello ? salvavidas(C, 74, 22, 14) : salvavidas(C, 45, 21, 15);
+const contorno = esSello ? 0 : 1.8;
+const escala = esSello ? 1.12 : 0.66;
+const textos = [
+	{ d: arco(C, 95, 197, 343), texto: 'ESCUELA NÁUTICA', tamano: 15.5 },
+	{ d: arco(C, 107.5, 163, 17), texto: 'CAPITÁN CHRISTIANSEN', tamano: 13.2 },
+];
+---
+
+<svg
+	class:list={['logo', clase]}
+	viewBox={esSello ? '0 0 240 240' : '0 0 120 120'}
+	role={titulo ? 'img' : undefined}
+	aria-label={titulo || undefined}
+	aria-hidden={titulo ? undefined : 'true'}
+	xmlns="http://www.w3.org/2000/svg"
+>
+	{
+		esSello && (
+			<>
+				<circle cx={C} cy={C} r="117" fill="var(--azul)" />
+				<circle cx={C} cy={C} r="111" fill="none" stroke="#FFFFFF" stroke-width="0.8" opacity="0.55" />
+				{textos.map((t, i) => (
+					<>
+						<path id={`${id}-t${i}`} d={t.d} fill="none" />
+						<text class="logo__texto" font-size={t.tamano}>
+							<textPath href={`#${id}-t${i}`} startOffset="50%" text-anchor="middle">
+								{t.texto}
+							</textPath>
+						</text>
+					</>
+				))}
+				<circle cx={C - 101} cy={C} r="3.4" fill="var(--naranja)" />
+				<circle cx={C + 101} cy={C} r="3.4" fill="var(--naranja)" />
+			</>
+		)
+	}
+
+	<circle cx={C} cy={C} r={anillo.rMedio} fill="none" stroke="var(--naranja)" stroke-width={anillo.ancho} />
+	{anillo.franjas.map((d) => <path d={d} fill="none" stroke="#FFFFFF" stroke-width={anillo.ancho} />)}
+	{contorno > 0 && <circle cx={C} cy={C} r={anillo.rMedio + anillo.ancho / 2} fill="none" stroke="var(--azul)" stroke-width={contorno} />}
+	<circle cx={C} cy={C} r={anillo.rMedio - anillo.ancho / 2} fill="#FFFFFF" stroke="var(--azul)" stroke-width={contorno} />
+
+	<!-- Velero geométrico dibujado en una caja de 100×100 -->
+	<g transform={`translate(${C - 52 * escala} ${C - 53 * escala}) scale(${escala})`}>
+		<path d="M53 14 Q 72 40 80 70 L 53 70 Z" fill="var(--azul)"></path>
+		<path d="M48 24 Q 41 48 26 70 L 48 70 Z" fill="var(--naranja)"></path>
+		<path d="M20 77 L 84 77 L 75 88 Q 52 92 30 88 Z" fill="var(--azul)"></path>
+	</g>
+</svg>
+
+<style>
+	.logo {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.logo__texto {
+		fill: #ffffff;
+		font-family: var(--fuente-titulos);
+		font-weight: 600;
+		letter-spacing: 0.12em;
+	}
+</style>

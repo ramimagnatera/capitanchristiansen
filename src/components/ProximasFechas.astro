@@ -1,0 +1,141 @@
+---
+import BotonWhatsapp from './BotonWhatsapp.astro';
+import { admiteInscripcion, type Cohorte, type Curso } from '../lib/cursos';
+import { fechaIso, formatearFecha, formatearPrecio } from '../lib/formato';
+import { mensajes } from '../lib/whatsapp';
+
+interface Props {
+	cohortes: Cohorte[];
+	cursos: Curso[];
+	/** Muestra el nombre del curso en cada fecha; innecesario dentro de una ficha. */
+	mostrarCurso?: boolean;
+}
+
+const { cohortes, cursos, mostrarCurso = true } = Astro.props;
+const nombreCurso = (slug: string) => cursos.find((c) => c.slug === slug)?.nombre ?? slug;
+const hayAbierta = cohortes.some(admiteInscripcion);
+
+const estado = (c: Cohorte) => {
+	if (c.estado === 'cerrado') return 'Inscripciones cerradas';
+	if (c.estado === 'proximamente') return 'Próximamente';
+	if (c.cuposDisponibles === 0) return 'Sin cupos';
+	return c.cuposDisponibles === 1 ? 'Queda 1 cupo' : `Quedan ${c.cuposDisponibles} cupos`;
+};
+---
+
+<div class="fechas">
+	{
+		cohortes.length > 0 && (
+			<ul class="fechas__lista">
+				{cohortes.map((c) => (
+					<li class:list={['fecha', `fecha--${c.estado}`]}>
+						<div class="fecha__cuando">
+							<span class="fecha__etiqueta">Comienza el</span>
+							<time datetime={fechaIso(c.fechaInicio)}>{formatearFecha(c.fechaInicio, true)}</time>
+							{c.fechaTermino && (
+								<span class="fecha__termino">
+									Termina el <time datetime={fechaIso(c.fechaTermino)}>{formatearFecha(c.fechaTermino, true)}</time>
+								</span>
+							)}
+						</div>
+						<div class="fecha__detalle">
+							{mostrarCurso && (
+								<a class="fecha__curso" href={`/cursos/${c.cursoSlug}/`}>
+									{nombreCurso(c.cursoSlug)}
+								</a>
+							)}
+							<span>Modalidad <strong>{c.modalidad.nombre.toLowerCase()}</strong></span>
+							<span class="fecha__estado">{estado(c)}</span>
+							<span>
+								{formatearPrecio(c.precio)} · {c.cuposTotales} cupos en total
+							</span>
+						</div>
+						{admiteInscripcion(c) && (
+							<BotonWhatsapp mensaje={mensajes.cohorteAbierta(c.fechaInicio, c.modalidad.nombre)} texto="Inscribirme" class="fecha__accion" />
+						)}
+					</li>
+				))}
+			</ul>
+		)
+	}
+
+	{
+		!hayAbierta && (
+			<div class="fechas__vacio">
+				<p>
+					{cohortes.length === 0
+						? 'Por ahora no hay fechas publicadas.'
+						: 'Por ahora no hay inscripciones abiertas.'}{' '}
+					Déjanos tu contacto y te avisamos cuando abra el próximo curso.
+				</p>
+				<BotonWhatsapp mensaje={mensajes.sinCohorteAbierta} texto="Avísenme del próximo curso" secundario />
+			</div>
+		)
+	}
+</div>
+
+<style>
+	.fechas__lista {
+		list-style: none;
+		display: grid;
+		gap: 0.75rem;
+	}
+	.fecha {
+		display: grid;
+		gap: 1rem;
+		padding: 1.25rem;
+		border: 1px solid var(--linea);
+		border-radius: var(--radio);
+		background: var(--blanco);
+	}
+	:global(.banda--oscura) .fecha {
+		border-color: var(--linea-oscura);
+		background: rgb(255 255 255 / 0.05);
+	}
+	@media (min-width: 40rem) {
+		.fecha {
+			grid-template-columns: 1fr 1.3fr auto;
+			align-items: center;
+		}
+	}
+	.fecha__cuando {
+		display: grid;
+	}
+	.fecha__etiqueta,
+	.fecha__termino {
+		font-size: 0.85rem;
+		opacity: 0.8;
+	}
+	.fecha__cuando time {
+		font-family: var(--fuente-titulos);
+		font-size: 1.5rem;
+		line-height: 1.2;
+	}
+	.fecha__detalle {
+		display: grid;
+		gap: 0.15rem;
+		font-size: 0.95rem;
+	}
+	.fecha__curso {
+		font-weight: 600;
+	}
+	.fecha__estado {
+		font-weight: 600;
+		color: var(--naranja-texto);
+	}
+	:global(.banda--oscura) .fecha__estado {
+		color: var(--blanco);
+	}
+	.fecha--cerrado {
+		opacity: 0.7;
+	}
+	.fechas__vacio {
+		margin-top: 1rem;
+	}
+	.fechas__lista + .fechas__vacio {
+		margin-top: 1.5rem;
+	}
+	.fechas__vacio p {
+		max-width: var(--ancho-lectura);
+	}
+</style>

@@ -1,0 +1,357 @@
+/*
+ * Identidad visual (brief, sección 7). Colores tomados del logo: azul profundo
+ * para texto y estructura, naranja salvavidas como único acento, fondo blanco.
+ */
+:root {
+	--azul: #0b2a45;
+	--azul-medio: #1b5085;
+	--naranja: #e2541b;
+	/* Naranja oscurecido para texto chico: contraste 5:1 sobre blanco. */
+	--naranja-texto: #b4410f;
+	/* Naranja aclarado para texto chico sobre azul. */
+	--naranja-claro: #f4875a;
+	--azul-noche: #071d31;
+	--gris: #4b5b6b;
+	--blanco: #ffffff;
+	--fondo: #ffffff;
+	--fondo-alterno: #eef2f5;
+
+	--linea: #d5dde4;
+	--linea-oscura: rgb(255 255 255 / 0.18);
+	--blanco-suave: rgb(255 255 255 / 0.76);
+	--azul-velo: rgb(27 80 133 / 0.06);
+	--sombra: 0 1px 2px rgb(11 42 69 / 0.06), 0 6px 20px rgb(11 42 69 / 0.06);
+
+	--logo-azul: var(--azul);
+	--logo-naranja: var(--naranja);
+
+	--fuente-titulos: 'Fraunces', Georgia, 'Times New Roman', serif;
+	--fuente-cuerpo: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+	--ancho: 72rem;
+	--ancho-lectura: 40rem;
+	--margen: 1rem;
+	--radio: 2px;
+	--banda: clamp(3rem, 8vw, 5.5rem);
+	--cabecera: 4.5rem;
+}
+
+@media (min-width: 48rem) {
+	:root {
+		--margen: 2rem;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	scroll-padding-top: calc(var(--cabecera) + 1rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+
+body {
+	margin: 0;
+	background: var(--fondo);
+	color: var(--azul);
+	font-family: var(--fuente-cuerpo);
+	font-size: 1rem;
+	line-height: 1.6;
+	text-rendering: optimizeLegibility;
+}
+
+@media (min-width: 48rem) {
+	body {
+		font-size: 1.0625rem;
+	}
+}
+
+h1,
+h2,
+h3,
+h4 {
+	font-family: var(--fuente-titulos);
+	font-weight: 500;
+	line-height: 1.15;
+	margin: 0 0 0.5em;
+	text-wrap: balance;
+}
+
+h1 {
+	font-size: clamp(2rem, 5.5vw, 3.25rem);
+	letter-spacing: -0.01em;
+}
+h2 {
+	font-size: clamp(1.6rem, 3.6vw, 2.2rem);
+}
+h3 {
+	font-size: clamp(1.2rem, 2.4vw, 1.4rem);
+}
+
+p {
+	margin: 0 0 1em;
+	text-wrap: pretty;
+}
+
+a {
+	color: var(--azul-medio);
+	text-underline-offset: 0.18em;
+	text-decoration-thickness: 1px;
+}
+a:hover {
+	text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+	outline: 2px solid var(--naranja);
+	outline-offset: 3px;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+	display: block;
+}
+
+ul,
+ol {
+	margin: 0;
+	padding: 0;
+}
+
+.visualmente-oculto {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+.saltar {
+	position: absolute;
+	left: var(--margen);
+	top: -3rem;
+	z-index: 100;
+	background: var(--azul);
+	color: var(--blanco);
+	padding: 0.5rem 1rem;
+}
+.saltar:focus {
+	top: 0.5rem;
+}
+
+/* ---------- Estructura ---------- */
+
+.contenedor {
+	width: 100%;
+	max-width: calc(var(--ancho) + 2 * var(--margen));
+	margin-inline: auto;
+	padding-inline: var(--margen);
+}
+
+.banda {
+	padding-block: var(--banda);
+}
+.banda--clara {
+	background: var(--fondo);
+}
+.banda--alterna {
+	background: var(--fondo-alterno);
+}
+.banda--oscura {
+	background: var(--azul);
+	color: var(--blanco);
+	--logo-azul: var(--azul);
+}
+.banda--oscura :where(a:not(.boton)) {
+	color: var(--blanco);
+}
+.banda--ajustada {
+	padding-block: clamp(2rem, 6vw, 3.5rem);
+}
+.banda--clara + .banda--clara {
+	border-top: 1px solid var(--linea);
+}
+
+.lectura {
+	max-width: var(--ancho-lectura);
+}
+
+.antetitulo {
+	display: block;
+	font-family: var(--fuente-cuerpo);
+	font-size: 0.78rem;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--naranja-texto);
+	margin-bottom: 0.75rem;
+}
+.banda--oscura .antetitulo {
+	color: var(--naranja-claro);
+}
+
+/* Portadas: azul con fondo de carta náutica de la bahía de Valparaíso. */
+.banda--carta {
+	background: var(--azul) url(/img/carta.svg) center / cover no-repeat;
+}
+
+/* Tarjeta blanca dentro de una banda azul: recupera los colores de fondo claro. */
+.banda--oscura .superficie {
+	background: var(--blanco);
+	color: var(--azul);
+}
+.banda--oscura .superficie :where(a:not(.boton)) {
+	color: var(--azul-medio);
+}
+.banda--oscura .superficie .boton {
+	background: var(--azul);
+	border-color: var(--azul);
+	color: var(--blanco);
+}
+.banda--oscura .superficie .boton:hover {
+	background: var(--azul-medio);
+	border-color: var(--azul-medio);
+}
+
+/* Superficies que se despegan del fondo. */
+.tarjeta,
+.paquete,
+.proximo,
+.modalidad,
+.paso,
+.fecha,
+.ficha,
+.dictado,
+.requisitos li,
+.comparacion table {
+	box-shadow: var(--sombra);
+}
+
+.entrada {
+	font-size: 1.15em;
+	line-height: 1.55;
+}
+.tenue {
+	color: var(--gris);
+}
+.banda--oscura .entrada,
+.banda--oscura .tenue {
+	color: var(--blanco-suave);
+}
+
+.encabezado {
+	margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
+	max-width: var(--ancho-lectura);
+}
+.encabezado h2 {
+	margin-bottom: 0.35em;
+}
+.encabezado p:last-child {
+	margin-bottom: 0;
+}
+
+/* ---------- Botones ---------- */
+
+.boton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5em;
+	min-height: 2.9rem;
+	padding: 0.65rem 1.35rem;
+	border: 1px solid var(--azul);
+	border-radius: var(--radio);
+	background: var(--azul);
+	color: var(--blanco);
+	font: 600 0.98rem/1.2 var(--fuente-cuerpo);
+	text-decoration: none;
+	text-align: center;
+	transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.boton:hover {
+	background: var(--azul-medio);
+	border-color: var(--azul-medio);
+}
+.boton--secundario {
+	background: transparent;
+	color: var(--azul);
+}
+.boton--secundario:hover {
+	background: var(--azul);
+	color: var(--blanco);
+}
+
+.banda--oscura .boton {
+	background: var(--blanco);
+	border-color: var(--blanco);
+	color: var(--azul);
+}
+.banda--oscura .boton:hover {
+	background: transparent;
+	color: var(--blanco);
+}
+.banda--oscura .boton--secundario {
+	background: transparent;
+	border-color: var(--blanco-suave);
+	color: var(--blanco);
+}
+
+.acciones {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-top: 1.5rem;
+}
+
+.enlace-flecha {
+	font-weight: 600;
+	text-decoration: none;
+	border-bottom: 1px solid currentColor;
+	padding-bottom: 0.1em;
+}
+.enlace-flecha::after {
+	content: ' →';
+}
+
+/* ---------- Datos sin confirmar ---------- */
+
+.pendiente {
+	display: inline-block;
+	font: 600 0.78em/1.3 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+	letter-spacing: 0;
+	padding: 0.1em 0.4em;
+	border: 1px dashed var(--naranja-texto);
+	color: var(--naranja-texto);
+	background: rgb(226 84 27 / 0.07);
+	word-break: break-all;
+}
+.banda--oscura .pendiente {
+	border-color: var(--naranja);
+	color: var(--blanco);
+}
+
+/* ---------- Movimiento ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+	.js .revelar {
+		opacity: 0;
+		transform: translateY(12px);
+		transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+	}
+	.js .revelar.visible {
+		opacity: 1;
+		transform: none;
+	}
+}

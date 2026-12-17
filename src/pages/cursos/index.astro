@@ -1,0 +1,193 @@
+---
+import Base from '../../layouts/Base.astro';
+import BotonWhatsapp from '../../components/BotonWhatsapp.astro';
+import ProximasFechas from '../../components/ProximasFechas.astro';
+import Valor from '../../components/Valor.astro';
+import TarjetaPaquete from '../../components/TarjetaPaquete.astro';
+import { obtenerCohortes, obtenerCursos, obtenerPaquetes } from '../../lib/cursos';
+import { escuela } from '../../lib/escuela';
+import { formatearPrecio } from '../../lib/formato';
+import { mensajes } from '../../lib/whatsapp';
+
+const cursos = await obtenerCursos();
+const cohortes = await obtenerCohortes();
+const paquetes = await obtenerPaquetes();
+
+const jsonLd = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'ItemList',
+		itemListElement: cursos.map((c, i) => ({
+			'@type': 'ListItem',
+			position: i + 1,
+			url: new URL(`/cursos/${c.slug}/`, Astro.site).href,
+			name: c.nombre,
+		})),
+	},
+];
+---
+
+<Base
+	titulo="Cursos de licencia náutica en Valparaíso · Capitán Christiansen"
+	descripcion="Cursos de Patrón Deportivo de Bahía, Capitán Deportivo Costero y Patrón de Lancha Deportivo en Valparaíso, y la ruta bahía + costero. Compara programa, modalidades, requisitos y precios."
+	jsonLd={jsonLd}
+>
+	<section class="banda banda--oscura banda--carta">
+		<div class="contenedor">
+			<div class="lectura">
+			<span class="antetitulo">Cursos</span>
+			<h1>Cursos de licencia náutica deportiva</h1>
+			<p class="entrada">
+				Tres cursos conducentes a licencias náuticas deportivas de la Armada de Chile, y una ruta que combina bahía y costero. Teoría en línea y práctica a
+				bordo, en {escuela.ciudad}.
+			</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="banda banda--clara" aria-label="Detalle de los cursos">
+		<div class="contenedor catalogo">
+			{
+				cursos.map((c) => (
+					<article class="curso revelar" aria-labelledby={`curso-${c.slug}`}>
+						<div class="curso__titulo">
+							<p class="antetitulo">{c.sigla ?? 'Licencia deportiva'}</p>
+							<h2 id={`curso-${c.slug}`}>
+								<a href={`/cursos/${c.slug}/`}>{c.nombre}</a>
+							</h2>
+							<p class="curso__precio">{formatearPrecio(c.precio)}</p>
+						</div>
+						<div class="curso__cuerpo">
+							<p>{c.descripcionCorta}</p>
+							<dl class="curso__datos">
+								<div>
+									<dt>Teoría</dt>
+									<dd>{c.estructuraTeorica.charAt(0).toUpperCase() + c.estructuraTeorica.slice(1)}</dd>
+								</div>
+								<div>
+									<dt>Práctica</dt>
+									<dd>{c.modalidades.map((m) => m.nombre).join(' o ')}</dd>
+								</div>
+								<div>
+									<dt>Requisito previo</dt>
+									<dd>
+										{c.requisitoPrevio === null
+											? 'No se exige licencia previa'
+											: (c.requisitoPrevio ?? <Valor valor={c.requisitos[0] ?? 'PENDIENTE_REQUISITO_PREVIO'} />)}
+									</dd>
+								</div>
+								<div>
+									<dt>Programa</dt>
+									<dd>{c.programaCompleto ? `${c.unidades.length} unidades publicadas` : 'Temas publicados; programa al consultar'}</dd>
+								</div>
+							</dl>
+							<div class="acciones">
+								<a class="boton" href={`/cursos/${c.slug}/`}>
+									Ver programa y requisitos
+								</a>
+								<BotonWhatsapp mensaje={c.mensajeWhatsapp} texto="Consultar" secundario />
+							</div>
+						</div>
+					</article>
+				))
+			}
+		</div>
+	</section>
+
+	{
+		paquetes.length > 0 && (
+			<section class="banda banda--alterna" aria-labelledby="titulo-rutas">
+				<div class="contenedor">
+					<header class="encabezado">
+						<span class="antetitulo">Rutas</span>
+						<h2 id="titulo-rutas">De bahía a costero</h2>
+					</header>
+					{paquetes.map((p) => (
+						<TarjetaPaquete paquete={p} />
+					))}
+				</div>
+			</section>
+		)
+	}
+
+	<section class="banda banda--clara" aria-labelledby="titulo-fechas">
+		<div class="contenedor">
+			<header class="encabezado">
+				<span class="antetitulo">Calendario</span>
+				<h2 id="titulo-fechas">Próximos cursos</h2>
+			</header>
+			<ProximasFechas cohortes={cohortes} cursos={cursos} />
+		</div>
+	</section>
+
+	<section class="banda banda--oscura banda--ajustada">
+		<div class="contenedor lectura">
+			<p>¿No sabes cuál tomar? Escríbenos y te orientamos según tu experiencia y la licencia que ya tengas.</p>
+			<BotonWhatsapp mensaje={mensajes.header} />
+		</div>
+	</section>
+</Base>
+
+<style>
+	.catalogo {
+		display: grid;
+	}
+	.curso {
+		display: grid;
+		gap: 1rem 3rem;
+		padding-block: 2.5rem;
+		border-top: 2px solid var(--azul);
+	}
+	.curso:first-child {
+		padding-top: 0;
+		border-top: 0;
+	}
+	@media (min-width: 52rem) {
+		.curso {
+			grid-template-columns: 20rem 1fr;
+		}
+		.curso:first-child {
+			padding-top: 2.5rem;
+			border-top: 2px solid var(--azul);
+		}
+	}
+	.curso h2 a {
+		color: inherit;
+		text-decoration: none;
+	}
+	.curso h2 a:hover {
+		text-decoration: underline;
+	}
+	.curso__precio {
+		font-family: var(--fuente-titulos);
+		font-size: 1.75rem;
+		margin: 0;
+	}
+	.curso__cuerpo {
+		max-width: var(--ancho-lectura);
+	}
+	.curso__datos {
+		margin: 1.25rem 0 0;
+		border-top: 1px solid var(--linea);
+	}
+	.curso__datos div {
+		display: grid;
+		gap: 0.1rem 1.5rem;
+		padding-block: 0.6rem;
+		border-bottom: 1px solid var(--linea);
+	}
+	@media (min-width: 36rem) {
+		.curso__datos div {
+			grid-template-columns: 10rem 1fr;
+		}
+	}
+	.curso__datos dt {
+		font-weight: 600;
+	}
+	.curso__datos dd {
+		margin: 0;
+	}
+	.curso .acciones {
+		margin-top: 1.5rem;
+	}
+</style>

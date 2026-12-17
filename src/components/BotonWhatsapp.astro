@@ -1,0 +1,22 @@
+---
+import { enlaceWhatsapp } from '../lib/whatsapp';
+
+interface Props {
+	/** Mensaje prellenado. Cada origen tiene el suyo para medir qué genera consultas. */
+	mensaje: string;
+	texto?: string;
+	secundario?: boolean;
+	class?: string;
+}
+
+const { mensaje, texto = 'Consultar por WhatsApp', secundario = false, class: clase } = Astro.props;
+---
+
+<a
+	class:list={['boton', { 'boton--secundario': secundario }, clase]}
+	href={enlaceWhatsapp(mensaje)}
+	target="_blank"
+	rel="noopener"
+>
+	{texto}
+</a>

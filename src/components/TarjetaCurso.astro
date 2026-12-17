@@ -1,0 +1,87 @@
+---
+import type { Curso } from '../lib/cursos';
+import { formatearPrecio } from '../lib/formato';
+
+interface Props {
+	curso: Curso;
+}
+
+const { curso } = Astro.props;
+const url = `/cursos/${curso.slug}/`;
+---
+
+<article class="tarjeta">
+	<p class="tarjeta__sigla">{curso.sigla ?? 'Licencia deportiva'}</p>
+	<h3 class="tarjeta__nombre"><a href={url}>{curso.nombre}</a></h3>
+	<p class="tarjeta__descripcion">{curso.queHabilita}</p>
+	<dl class="tarjeta__datos">
+		<dt>Teoría</dt>
+		<dd>{curso.estructuraTeorica}</dd>
+		<dt>Práctica</dt>
+		<dd>{curso.modalidades.map((m) => m.nombre).join(' o ')}</dd>
+		<dt>Programa</dt>
+		<dd>{curso.programaCompleto ? `${curso.unidades.length} unidades publicadas` : 'Temas publicados; programa al consultar'}</dd>
+	</dl>
+	<div class="tarjeta__pie">
+		<span class="tarjeta__precio">{formatearPrecio(curso.precio)}</span>
+		<a class="enlace-flecha" href={url} aria-label={`Ver el programa de ${curso.nombre}`}>Ver programa</a>
+	</div>
+</article>
+
+<style>
+	.tarjeta {
+		display: flex;
+		flex-direction: column;
+		padding: 1.5rem;
+		border: 1px solid var(--linea);
+		border-top: 3px solid var(--naranja);
+		background: var(--blanco);
+	}
+	.tarjeta__sigla {
+		font-size: 0.78rem;
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--naranja-texto);
+		margin-bottom: 0.5rem;
+	}
+	.tarjeta__nombre {
+		font-size: 1.5rem;
+	}
+	.tarjeta__nombre a {
+		color: inherit;
+		text-decoration: none;
+	}
+	.tarjeta__descripcion {
+		color: var(--gris);
+		font-size: 0.97rem;
+	}
+	.tarjeta__datos {
+		display: grid;
+		grid-template-columns: 5.5rem 1fr;
+		gap: 0.35rem 0.75rem;
+		font-size: 0.93rem;
+		padding-block: 1rem;
+		margin: auto 0 0;
+		border-top: 1px solid var(--linea);
+	}
+	.tarjeta__datos dt {
+		color: var(--gris);
+	}
+	.tarjeta__datos dd {
+		margin: 0;
+	}
+	.tarjeta__pie {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--linea);
+	}
+	.tarjeta__precio {
+		font-family: var(--fuente-titulos);
+		font-weight: 600;
+		font-size: 1.5rem;
+	}
+</style>

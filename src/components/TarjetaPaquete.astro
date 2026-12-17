@@ -1,0 +1,108 @@
+---
+import BotonWhatsapp from './BotonWhatsapp.astro';
+import Valor from './Valor.astro';
+import type { Paquete } from '../lib/cursos';
+import { formatearPrecio } from '../lib/formato';
+
+interface Props {
+	paquete: Paquete;
+}
+
+const { paquete } = Astro.props;
+const ahorro = paquete.precioSeparado - paquete.precio;
+---
+
+<article class="paquete">
+	<div class="paquete__texto">
+		<p class="paquete__etiqueta">Ruta de dos cursos</p>
+		<h3 class="paquete__nombre">{paquete.nombre}</h3>
+		<p>{paquete.descripcion}</p>
+		<ul class="paquete__condiciones">
+			{paquete.condiciones.map((c) => <li><Valor valor={c} /></li>)}
+		</ul>
+	</div>
+	<div class="paquete__precio">
+		<dl>
+			{
+				paquete.desglose.map((d) => (
+					<div>
+						<dt>
+							<a href={`/cursos/${d.curso.slug}/`}>{d.curso.nombre}</a>
+						</dt>
+						<dd>{formatearPrecio(d.precio)}</dd>
+					</div>
+				))
+			}
+			<div class="paquete__total">
+				<dt>Total de la ruta</dt>
+				<dd>{formatearPrecio(paquete.precio)}</dd>
+			</div>
+		</dl>
+		<p class="paquete__separado">
+			Por separado {formatearPrecio(paquete.precioSeparado)}. Diferencia de {formatearPrecio(ahorro)}.
+		</p>
+		<BotonWhatsapp mensaje={paquete.mensajeWhatsapp} texto="Consultar por la ruta" secundario />
+	</div>
+</article>
+
+<style>
+	.paquete {
+		display: grid;
+		gap: 1.5rem 3rem;
+		padding: 1.75rem;
+		border: 1px solid var(--linea);
+		border-left: 3px solid var(--naranja);
+		background: var(--blanco);
+	}
+	@media (min-width: 52rem) {
+		.paquete {
+			grid-template-columns: 1.3fr 1fr;
+		}
+	}
+	.paquete__etiqueta {
+		font-size: 0.78rem;
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--naranja-texto);
+		margin-bottom: 0.5rem;
+	}
+	.paquete__nombre {
+		font-size: 1.5rem;
+	}
+	.paquete__condiciones {
+		list-style: none;
+		display: grid;
+		gap: 0.4rem;
+		font-size: 0.93rem;
+		color: var(--gris);
+	}
+	.paquete__precio dl {
+		margin: 0;
+		border-top: 1px solid var(--linea);
+	}
+	.paquete__precio dl div {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-block: 0.55rem;
+		border-bottom: 1px solid var(--linea);
+	}
+	.paquete__precio dd {
+		margin: 0;
+		font-variant-numeric: tabular-nums;
+	}
+	.paquete__total {
+		font-weight: 600;
+	}
+	.paquete__total dd {
+		font-family: var(--fuente-titulos);
+		font-size: 1.35rem;
+		line-height: 1.2;
+	}
+	.paquete__separado {
+		font-size: 0.9rem;
+		color: var(--gris);
+		margin: 0.75rem 0 1rem;
+	}
+</style>

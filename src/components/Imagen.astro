@@ -1,0 +1,60 @@
+---
+/**
+ * Marcador de imagen con la proporción definitiva, para que el diseño no se
+ * mueva al cargar la fotografía real. Reemplazar por <Image> de astro:assets
+ * cuando exista el archivo en src/assets o public/img.
+ */
+interface Props {
+	/** Identificador del marcador, p. ej. PENDIENTE_IMAGEN_AKUN. */
+	id: `PENDIENTE_IMAGEN_${string}`;
+	/** Qué debe mostrar la fotografía. Sirve también como texto alternativo futuro. */
+	descripcion: string;
+	/** Proporción ancho:alto. */
+	proporcion: '16:9' | '3:2' | '4:3' | '4:5' | '3:4' | '1:1';
+	/** Tamaño recomendado del archivo original, p. ej. 1600×1200. */
+	tamano: string;
+	class?: string;
+}
+
+const { id, descripcion, proporcion, tamano, class: clase } = Astro.props;
+const [ancho, alto] = proporcion.split(':');
+---
+
+<figure class:list={['imagen-marcador', clase]} style={`aspect-ratio: ${ancho} / ${alto}`} role="img" aria-label={descripcion}>
+	<figcaption>
+		<span class="pendiente">{id}</span>
+		<span>{descripcion}</span>
+		<span class="imagen-marcador__medida">{proporcion} · {tamano}</span>
+	</figcaption>
+</figure>
+
+<style>
+	.imagen-marcador {
+		margin: 0;
+		display: grid;
+		place-items: center;
+		width: 100%;
+		background: var(--azul-velo);
+		border: 1px solid var(--linea);
+		color: var(--gris);
+		padding: 1rem;
+		text-align: center;
+		font-size: 0.85rem;
+		line-height: 1.4;
+	}
+	:global(.banda--oscura) .imagen-marcador {
+		background: rgb(255 255 255 / 0.06);
+		border-color: var(--linea-oscura);
+		color: var(--blanco-suave);
+	}
+	figcaption {
+		display: grid;
+		gap: 0.4rem;
+		justify-items: center;
+		max-width: 20rem;
+	}
+	.imagen-marcador__medida {
+		font-variant-numeric: tabular-nums;
+		opacity: 0.8;
+	}
+</style>

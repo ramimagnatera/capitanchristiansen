@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import BotonWhatsapp from '../components/BotonWhatsapp.astro';
+import Imagen from '../components/Imagen.astro';
+import { escuela } from '../lib/escuela';
+import { mensajes } from '../lib/whatsapp';
+
+const instructor = {
+	'@context': 'https://schema.org',
+	'@type': 'Person',
+	name: escuela.instructor.nombre,
+	jobTitle: escuela.instructor.cargo,
+	worksFor: { '@id': new URL('/#escuela', Astro.site).href },
+};
+---
+
+<Base
+	titulo="La Escuela · Escuela Náutica Capitán Christiansen, Valparaíso"
+	descripcion="Entidad de capacitación náutica deportiva autorizada por la Autoridad Marítima, en Valparaíso. Lleva el nombre del capitán Oluf Christiansen Lund, fundador de los Botes Salvavidas de Valparaíso."
+	jsonLd={[instructor]}
+>
+	<section class="banda banda--oscura banda--carta">
+		<div class="contenedor">
+			<div class="lectura">
+			<span class="antetitulo">La Escuela</span>
+			<h1>Escuela Náutica Capitán Christiansen</h1>
+			<p class="entrada">
+				Entidad de capacitación náutica deportiva autorizada por la Autoridad Marítima. Dicta cursos conducentes a
+				licencias náuticas de la Armada de Chile, en {escuela.ciudad}.
+			</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="banda banda--clara" aria-labelledby="titulo-nombre">
+		<div class="contenedor historia">
+			<div class="historia__texto lectura revelar">
+				<span class="antetitulo">El origen del nombre</span>
+				<h2 id="titulo-nombre">Capitán Oluf Christiansen Lund</h2>
+				<p class="entrada">
+					La Escuela lleva el nombre del capitán danés Oluf Christiansen Lund, quien en 1925 fundó el Cuerpo de
+					Voluntarios de los Botes Salvavidas de Valparaíso, la primera institución de rescate marítimo de Chile y
+					Sudamérica.
+				</p>
+				<p class="pendiente">PENDIENTE_TEXTO_HISTORIA_CHRISTIANSEN</p>
+			</div>
+			<Imagen
+				id="PENDIENTE_IMAGEN_CHRISTIANSEN"
+				descripcion="Retrato histórico del capitán Oluf Christiansen Lund"
+				proporcion="4:5"
+				tamano="1200×1500"
+				class="historia__imagen"
+			/>
+		</div>
+	</section>
+
+	<section class="banda banda--alterna" aria-labelledby="titulo-instructor">
+		<div class="contenedor instructor">
+			<Imagen
+				id="PENDIENTE_IMAGEN_INSTRUCTOR"
+				descripcion={`Retrato de ${escuela.instructor.nombre}`}
+				proporcion="4:5"
+				tamano="1200×1500"
+				class="instructor__imagen"
+			/>
+			<div class="lectura revelar">
+				<span class="antetitulo">Instructor</span>
+				<h2 id="titulo-instructor">{escuela.instructor.nombre}</h2>
+				<p class="entrada">{escuela.instructor.cargo}.</p>
+				<p class="pendiente">PENDIENTE_BIOGRAFIA_INSTRUCTOR</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="banda banda--clara banda--ajustada">
+		<div class="contenedor lectura">
+			<p>¿Quieres saber qué curso te corresponde o cuándo abre el próximo?</p>
+			<div class="acciones">
+				<a class="boton" href="/cursos/">Ver los cursos</a>
+				<BotonWhatsapp mensaje={mensajes.header} secundario />
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.historia,
+	.instructor {
+		display: grid;
+		gap: 2.5rem;
+		align-items: center;
+	}
+	@media (min-width: 52rem) {
+		.historia {
+			grid-template-columns: 1fr minmax(0, 22rem);
+			gap: 4rem;
+		}
+		.instructor {
+			grid-template-columns: minmax(0, 22rem) 1fr;
+			gap: 4rem;
+		}
+	}
+	.historia :global(.historia__imagen),
+	.instructor :global(.instructor__imagen) {
+		max-width: 22rem;
+	}
+	p.pendiente {
+		display: block;
+		width: fit-content;
+	}
+</style>

@@ -1,0 +1,80 @@
+---
+import Valor from './Valor.astro';
+import type { Curso } from '../lib/cursos';
+
+interface Props {
+	curso: Curso;
+}
+
+const { curso } = Astro.props;
+---
+
+<div class="modalidades" style={`--columnas: ${curso.modalidades.length}`}>
+	{
+		curso.modalidades.map((m) => (
+			<article class="modalidad">
+				<h3 class="modalidad__nombre">{m.nombre}</h3>
+				{m.practica && (
+					<dl class="modalidad__datos">
+						<dt>Práctica</dt>
+						<dd>{m.practica}.</dd>
+						{m.incluye && (
+							<>
+								<dt>Incluye</dt>
+								<dd>
+									<Valor valor={m.incluye} />
+								</dd>
+							</>
+						)}
+					</dl>
+				)}
+				{m.descripcion && <p class="modalidad__descripcion">{m.descripcion}</p>}
+			</article>
+		))
+	}
+</div>
+
+<style>
+	.modalidades {
+		display: grid;
+		gap: 1rem;
+	}
+	@media (min-width: 44rem) {
+		.modalidades {
+			grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+		}
+	}
+	.modalidad {
+		padding: 1.5rem;
+		border: 1px solid var(--linea);
+		border-top: 3px solid var(--naranja);
+		background: var(--blanco);
+	}
+	.modalidad__nombre {
+		font-size: 1.45rem;
+		margin-bottom: 1rem;
+	}
+	.modalidad__datos {
+		margin: 0;
+		display: grid;
+		grid-template-columns: 5.5rem 1fr;
+		gap: 0.5rem 1rem;
+	}
+	.modalidad__datos dt {
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--gris);
+		padding-top: 0.2rem;
+	}
+	.modalidad__datos dd {
+		margin: 0;
+	}
+	.modalidad__descripcion {
+		margin: 1rem 0 0;
+		padding-top: 1rem;
+		border-top: 1px solid var(--linea);
+		color: var(--gris);
+	}
+</style>

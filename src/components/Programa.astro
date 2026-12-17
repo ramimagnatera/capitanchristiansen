@@ -1,0 +1,294 @@
+---
+import { totalContenidos, type Curso } from '../lib/cursos';
+
+interface Props {
+	curso: Curso;
+}
+
+const { curso } = Astro.props;
+const unidades = curso.unidades;
+const dosDigitos = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * «Radio VHF: usos, llamada selectiva digital y canal 16» → tema destacado
+ * y detalle. Ayuda a recorrer la lista con la vista.
+ */
+const partir = (texto: string): [string, string | null] => {
+	const i = texto.indexOf(': ');
+	return i > 0 && i < 70 ? [texto.slice(0, i), texto.slice(i + 2)] : [texto, null];
+};
+
+/** Agrupa los contenidos en bloques respetando el orden: cada módulo es un bloque, y los sueltos consecutivos, otro. */
+type Bloque = { modulo?: string; contenidos: string[] };
+const bloques = (u: Curso['unidades'][number]): Bloque[] =>
+	u.contenidos.reduce<Bloque[]>((lista, c) => {
+		if (typeof c !== 'string') return [...lista, { modulo: c.modulo, contenidos: c.contenidos }];
+		const ultimo = lista.at(-1);
+		if (ultimo && !ultimo.modulo) ultimo.contenidos.push(c);
+		else lista.push({ contenidos: [c] });
+		return lista;
+	}, []);
+
+/** Lo que se ve con la unidad cerrada: sus módulos, o cuántos contenidos tiene. */
+const resumen = (u: Curso['unidades'][number]) => {
+	const bs = bloques(u);
+	const total = bs.reduce((n, b) => n + b.contenidos.length, 0);
+	const modulos = bs.filter((b) => b.modulo).map((b) => b.modulo!.replace(/^Módulo [IVX]+: /, ''));
+	return modulos.length > 0 ? `${modulos.join(' · ')} · ${total} contenidos` : `${total} contenidos`;
+};
+---
+
+<div class="programa" data-programa>
+	<div class="programa__barra">
+		<p class="programa__resumen">{unidades.length} unidades · {totalContenidos(curso)} contenidos</p>
+		<button class="programa__todas" type="button" data-alternar hidden>Abrir todas</button>
+	</div>
+
+	<ol class="programa__lista">
+		{
+			unidades.map((u) => (
+				<li>
+					<details class="unidad" id={`unidad-${u.numero}`}>
+						<summary class="unidad__cabeza">
+							<span class="unidad__num" aria-hidden="true">
+								{dosDigitos(u.numero)}
+							</span>
+							<span class="unidad__textos">
+								<span class="unidad__etiqueta">Unidad {u.numero}</span>
+								<span class="unidad__titulo">{u.titulo}</span>
+								<span class="unidad__resumen">{resumen(u)}</span>
+							</span>
+							<span class="unidad__signo" aria-hidden="true" />
+						</summary>
+						<div class="unidad__cuerpo">
+							{bloques(u).map((b) => (
+								<div class="bloque">
+									{b.modulo && <h4 class="bloque__titulo">{b.modulo}</h4>}
+									<ul class:list={['contenidos', { 'contenidos--columnas': !b.modulo && b.contenidos.length > 6 }]}>
+										{b.contenidos.map((t) => {
+											const [tema, detalle] = partir(t);
+											return (
+												<li>
+													{detalle ? (
+														<>
+															<strong>{tema}:</strong> {detalle}
+														</>
+													) : (
+														tema
+													)}
+												</li>
+											);
+										})}
+									</ul>
+								</div>
+							))}
+						</div>
+					</details>
+				</li>
+			))
+		}
+		<li>
+			<div class="unidad unidad--repaso" id="repaso">
+				<div class="unidad__cabeza">
+					<span class="unidad__num" aria-hidden="true">{dosDigitos(unidades.length + 1)}</span>
+					<span class="unidad__textos">
+						<span class="unidad__etiqueta">Sesión {unidades.length + 1}</span>
+						<span class="unidad__titulo">{curso.sesionRepaso.titulo}</span>
+						<span class="unidad__resumen">{curso.sesionRepaso.descripcion}</span>
+					</span>
+				</div>
+			</div>
+		</li>
+	</ol>
+</div>
+
+<script>
+	for (const programa of document.querySelectorAll<HTMLElement>('[data-programa]')) {
+		const boton = programa.querySelector<HTMLButtonElement>('[data-alternar]');
+		const unidades = [...programa.querySelectorAll<HTMLDetailsElement>('details')];
+		if (!boton) continue;
+		boton.hidden = false;
+		const actualizar = () => {
+			boton.textContent = unidades.every((d) => d.open) ? 'Cerrar todas' : 'Abrir todas';
+		};
+		boton.addEventListener('click', () => {
+			const abrir = !unidades.every((d) => d.open);
+			unidades.forEach((d) => (d.open = abrir));
+			actualizar();
+		});
+		unidades.forEach((d) => d.addEventListener('toggle', actualizar));
+	}
+
+	// Un enlace a #unidad-N abre esa unidad.
+	const abrirDesdeAncla = () => {
+		const destino = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+		if (destino instanceof HTMLDetailsElement) destino.open = true;
+	};
+	abrirDesdeAncla();
+	window.addEventListener('hashchange', abrirDesdeAncla);
+</script>
+
+<style>
+	.programa {
+		max-width: 52rem;
+	}
+	.programa__barra {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 0.75rem;
+	}
+	.programa__resumen {
+		margin: 0;
+		font-size: 0.78rem;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--gris);
+	}
+	.programa__todas {
+		font: 600 0.9rem/1 var(--fuente-cuerpo);
+		color: var(--azul-medio);
+		background: none;
+		border: 0;
+		padding: 0.5rem 0;
+		cursor: pointer;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.programa__lista {
+		list-style: none;
+		border-top: 2px solid var(--azul);
+	}
+	.programa__lista > li {
+		border-bottom: 1px solid var(--linea);
+	}
+
+	.unidad {
+		scroll-margin-top: calc(var(--cabecera) + 4rem);
+	}
+	.unidad__cabeza {
+		display: grid;
+		grid-template-columns: 3.25rem minmax(0, 1fr) 1.5rem;
+		align-items: start;
+		gap: 0.75rem;
+		padding: 1.1rem 0;
+		list-style: none;
+	}
+	summary.unidad__cabeza {
+		cursor: pointer;
+	}
+	summary.unidad__cabeza::-webkit-details-marker {
+		display: none;
+	}
+	summary.unidad__cabeza:hover .unidad__titulo {
+		color: var(--azul-medio);
+	}
+	.unidad__num {
+		font-family: var(--fuente-titulos);
+		font-weight: 600;
+		font-size: 2rem;
+		line-height: 1;
+		color: var(--naranja);
+		font-variant-numeric: tabular-nums;
+	}
+	.unidad__textos {
+		display: grid;
+		gap: 0.15rem;
+		min-width: 0;
+	}
+	.unidad__etiqueta {
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--gris);
+	}
+	.unidad__titulo {
+		font-family: var(--fuente-titulos);
+		font-weight: 500;
+		font-size: clamp(1.2rem, 2.6vw, 1.45rem);
+		line-height: 1.25;
+	}
+	.unidad__resumen {
+		font-size: 0.9rem;
+		color: var(--gris);
+	}
+	.unidad__signo {
+		position: relative;
+		width: 1.1rem;
+		height: 1.1rem;
+		margin-top: 0.9rem;
+	}
+	.unidad__signo::before,
+	.unidad__signo::after {
+		content: '';
+		position: absolute;
+		inset: 50% 0 auto;
+		height: 2px;
+		background: var(--azul);
+		transition: transform 0.2s;
+	}
+	.unidad__signo::after {
+		transform: rotate(90deg);
+	}
+	details[open] .unidad__signo::after {
+		transform: rotate(0deg);
+	}
+
+	.unidad__cuerpo {
+		display: grid;
+		gap: 1.5rem;
+		padding: 0 0 1.5rem 4rem;
+	}
+	@media (max-width: 36rem) {
+		.unidad__cuerpo {
+			padding-left: 0;
+		}
+	}
+	.bloque__titulo {
+		font-family: var(--fuente-cuerpo);
+		font-size: 0.78rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--naranja-texto);
+		margin-bottom: 0.5rem;
+		text-wrap: pretty;
+	}
+	.contenidos {
+		list-style: none;
+		display: grid;
+		gap: 0.55rem;
+	}
+	@media (min-width: 56rem) {
+		.contenidos--columnas {
+			grid-template-columns: 1fr 1fr;
+			column-gap: 2rem;
+		}
+	}
+	.contenidos li {
+		position: relative;
+		padding-left: 1.2rem;
+		line-height: 1.45;
+		font-size: 0.97rem;
+	}
+	.contenidos li::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 0.68em;
+		width: 0.5rem;
+		height: 2px;
+		background: var(--naranja);
+	}
+	.contenidos strong {
+		font-weight: 600;
+	}
+
+	.unidad--repaso .unidad__num {
+		color: var(--azul-medio);
+	}
+</style>
