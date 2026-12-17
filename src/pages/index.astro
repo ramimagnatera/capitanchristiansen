@@ -20,7 +20,7 @@ const cursoProxima = proxima && cursos.find((c) => c.slug === proxima.cursoSlug)
 const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const requisitoPrevio = (c: (typeof cursos)[number]) =>
-	c.requisitoPrevio === null ? 'Ninguna. Es la primera licencia deportiva.' : (c.requisitoPrevio ?? c.requisitos[0] ?? '');
+	c.requisitoPrevio === null ? 'Ninguna' : (c.requisitoPrevio ?? c.requisitos[0] ?? '');
 
 const datos = [
 	{ etiqueta: 'Entidad', valor: 'Autorizada por la Autoridad Marítima' },

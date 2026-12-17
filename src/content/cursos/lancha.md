@@ -22,9 +22,12 @@ modalidades:
     nombre: Intensiva
     practica: 3 horas de práctica en bote zodiac
 cuposMaximos: 5
+requisitoPrevio: null
 queHabilita: Gobernar embarcaciones menores propulsadas a motor, como botes zodiac, motos de agua y lanchas, en aguas protegidas como bahías, ríos y lagos.
 descripcionCorta: Licencia para embarcaciones menores a motor. Un día de teoría a bordo y práctica en bote zodiac, más una sesión de repaso en línea.
 requisitos:
+  - No se exige licencia náutica previa.
+  # Falta confirmar edad mínima y documentos de ingreso.
   - PENDIENTE_REQUISITOS_LANCHA
 asistenciaMinima: PENDIENTE_ASISTENCIA_LANCHA
 temas:
