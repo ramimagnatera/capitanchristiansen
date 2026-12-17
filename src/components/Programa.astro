@@ -149,7 +149,7 @@ const resumen = (u: Curso['unidades'][number]) => {
 	}
 	.programa__todas {
 		font: 600 0.9rem/1 var(--fuente-cuerpo);
-		color: var(--azul-medio);
+		color: var(--azul-logo);
 		background: none;
 		border: 0;
 		padding: 0.5rem 0;
@@ -160,7 +160,7 @@ const resumen = (u: Curso['unidades'][number]) => {
 
 	.programa__lista {
 		list-style: none;
-		border-top: 2px solid var(--azul);
+		border-top: 2px solid var(--azul-profundo);
 	}
 	.programa__lista > li {
 		border-bottom: 1px solid var(--linea);
@@ -184,14 +184,14 @@ const resumen = (u: Curso['unidades'][number]) => {
 		display: none;
 	}
 	summary.unidad__cabeza:hover .unidad__titulo {
-		color: var(--azul-medio);
+		color: var(--azul-logo);
 	}
 	.unidad__num {
 		font-family: var(--fuente-titulos);
 		font-weight: 600;
 		font-size: 2rem;
 		line-height: 1;
-		color: var(--naranja);
+		color: var(--acento);
 		font-variant-numeric: tabular-nums;
 	}
 	.unidad__textos {
@@ -228,7 +228,7 @@ const resumen = (u: Curso['unidades'][number]) => {
 		position: absolute;
 		inset: 50% 0 auto;
 		height: 2px;
-		background: var(--azul);
+		background: var(--azul-profundo);
 		transition: transform 0.2s;
 	}
 	.unidad__signo::after {
@@ -254,7 +254,7 @@ const resumen = (u: Curso['unidades'][number]) => {
 		font-weight: 600;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		color: var(--naranja-texto);
+		color: var(--acento);
 		margin-bottom: 0.5rem;
 		text-wrap: pretty;
 	}
@@ -282,13 +282,13 @@ const resumen = (u: Curso['unidades'][number]) => {
 		top: 0.68em;
 		width: 0.5rem;
 		height: 2px;
-		background: var(--naranja);
+		background: var(--acento);
 	}
 	.contenidos strong {
 		font-weight: 600;
 	}
 
 	.unidad--repaso .unidad__num {
-		color: var(--azul-medio);
+		color: var(--azul-logo);
 	}
 </style>

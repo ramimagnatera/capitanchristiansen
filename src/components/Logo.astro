@@ -55,7 +55,7 @@ const textos = [
 	{
 		esSello && (
 			<>
-				<circle cx={C} cy={C} r="117" fill="var(--azul)" />
+				<circle cx={C} cy={C} r="117" fill="var(--azul-profundo)" />
 				<circle cx={C} cy={C} r="111" fill="none" stroke="#FFFFFF" stroke-width="0.8" opacity="0.55" />
 				{textos.map((t, i) => (
 					<>
@@ -67,22 +67,22 @@ const textos = [
 						</text>
 					</>
 				))}
-				<circle cx={C - 101} cy={C} r="3.4" fill="var(--naranja)" />
-				<circle cx={C + 101} cy={C} r="3.4" fill="var(--naranja)" />
+				<circle cx={C - 101} cy={C} r="3.4" fill="var(--logo-acento)" />
+				<circle cx={C + 101} cy={C} r="3.4" fill="var(--logo-acento)" />
 			</>
 		)
 	}
 
-	<circle cx={C} cy={C} r={anillo.rMedio} fill="none" stroke="var(--naranja)" stroke-width={anillo.ancho} />
+	<circle cx={C} cy={C} r={anillo.rMedio} fill="none" stroke="var(--logo-acento)" stroke-width={anillo.ancho} />
 	{anillo.franjas.map((d) => <path d={d} fill="none" stroke="#FFFFFF" stroke-width={anillo.ancho} />)}
-	{contorno > 0 && <circle cx={C} cy={C} r={anillo.rMedio + anillo.ancho / 2} fill="none" stroke="var(--azul)" stroke-width={contorno} />}
-	<circle cx={C} cy={C} r={anillo.rMedio - anillo.ancho / 2} fill="#FFFFFF" stroke="var(--azul)" stroke-width={contorno} />
+	{contorno > 0 && <circle cx={C} cy={C} r={anillo.rMedio + anillo.ancho / 2} fill="none" stroke="var(--azul-profundo)" stroke-width={contorno} />}
+	<circle cx={C} cy={C} r={anillo.rMedio - anillo.ancho / 2} fill="#FFFFFF" stroke="var(--azul-profundo)" stroke-width={contorno} />
 
 	<!-- Velero geométrico dibujado en una caja de 100×100 -->
 	<g transform={`translate(${C - 52 * escala} ${C - 53 * escala}) scale(${escala})`}>
-		<path d="M53 14 Q 72 40 80 70 L 53 70 Z" fill="var(--azul)"></path>
-		<path d="M48 24 Q 41 48 26 70 L 48 70 Z" fill="var(--naranja)"></path>
-		<path d="M20 77 L 84 77 L 75 88 Q 52 92 30 88 Z" fill="var(--azul)"></path>
+		<path d="M53 14 Q 72 40 80 70 L 53 70 Z" fill="var(--azul-profundo)"></path>
+		<path d="M48 24 Q 41 48 26 70 L 48 70 Z" fill="var(--logo-acento)"></path>
+		<path d="M20 77 L 84 77 L 75 88 Q 52 92 30 88 Z" fill="var(--azul-profundo)"></path>
 	</g>
 </svg>
 

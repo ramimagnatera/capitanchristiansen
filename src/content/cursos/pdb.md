@@ -34,6 +34,7 @@ embarcacion: Velero Akun, CP26 de 26 pies
 lugarEmbarque: Muelle Barón, Valparaíso
 material: Presentaciones de cada unidad en PDF
 asistenciaMinima: Asistir al menos a 6 de las 8 sesiones teóricas.
+notaExamen: El examen de Patrón Deportivo de Bahía se rinde solo en línea, en la plataforma de la Armada.
 programaCompleto: true
 mensajeWhatsapp: Hola, quiero consultar por el curso de Patrón Deportivo de Bahía
 seo:

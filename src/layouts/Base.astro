@@ -22,7 +22,6 @@ const organizacion = {
 	'@id': new URL('/#escuela', Astro.site).href,
 	name: escuela.nombre,
 	url: new URL('/', Astro.site).href,
-	email: escuela.correo,
 	telephone: escuela.whatsappVisible.replace(/\s/g, ''),
 	address: { '@type': 'PostalAddress', addressLocality: escuela.ciudad, addressCountry: 'CL' },
 	areaServed: 'Chile',

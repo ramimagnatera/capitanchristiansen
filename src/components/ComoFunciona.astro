@@ -7,9 +7,11 @@ interface Props {
 	asistenciaMinima: string;
 	/** Solo los cursos con programa por unidades tienen evaluación al cierre de cada unidad. */
 	evaluacionPorUnidad?: boolean;
+	/** Precisión propia del curso sobre cómo se rinde el examen. */
+	notaExamen?: string | undefined;
 }
 
-const { asistenciaMinima, evaluacionPorUnidad = true } = Astro.props;
+const { asistenciaMinima, evaluacionPorUnidad = true, notaExamen } = Astro.props;
 const pasos = evaluacionPorUnidad ? 3 : 2;
 ---
 
@@ -32,6 +34,7 @@ const pasos = evaluacionPorUnidad ? 3 : 2;
 		<span class="paso__num">Paso {pasos}</span>
 		<h3>Examen oficial</h3>
 		<p>{comunes.examen}</p>
+		{notaExamen && <p class="paso__nota">{notaExamen}</p>}
 	</li>
 </ol>
 <p class="arancel">{comunes.arancelExamen}</p>
@@ -53,10 +56,11 @@ const pasos = evaluacionPorUnidad ? 3 : 2;
 		background: var(--blanco);
 	}
 	.paso--final {
-		background: var(--azul);
-		border-color: var(--azul);
+		--acento: var(--crema);
+		background: var(--azul-profundo);
+		border-color: var(--azul-profundo);
 		color: var(--blanco);
-		box-shadow: inset 0 3px 0 var(--naranja);
+		box-shadow: inset 0 3px 0 var(--acento);
 	}
 	.paso__num {
 		display: block;
@@ -64,11 +68,11 @@ const pasos = evaluacionPorUnidad ? 3 : 2;
 		font-weight: 600;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
-		color: var(--naranja-texto);
+		color: var(--acento);
 		margin-bottom: 0.6rem;
 	}
 	.paso--final .paso__num {
-		color: var(--naranja);
+		color: var(--acento);
 	}
 	.paso h3 {
 		font-size: 1.3rem;
@@ -80,6 +84,11 @@ const pasos = evaluacionPorUnidad ? 3 : 2;
 	}
 	.paso--final p {
 		color: var(--blanco-suave);
+	}
+	.paso--final .paso__nota {
+		margin-top: 0.75rem;
+		color: var(--blanco);
+		font-weight: 500;
 	}
 	.arancel {
 		margin: 1.5rem 0 0;

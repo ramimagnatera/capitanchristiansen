@@ -9,7 +9,8 @@ interface Props {
 }
 
 const { paquete } = Astro.props;
-const ahorro = paquete.precioSeparado - paquete.precio;
+/** Mientras el precio sea un marcador PENDIENTE_*, no se publica ningún monto. */
+const conPrecio = typeof paquete.precio === 'number';
 ---
 
 <article class="paquete">
@@ -22,25 +23,33 @@ const ahorro = paquete.precioSeparado - paquete.precio;
 		</ul>
 	</div>
 	<div class="paquete__precio">
-		<dl>
+		<ol class="paquete__cursos">
 			{
-				paquete.desglose.map((d) => (
-					<div>
-						<dt>
-							<a href={`/cursos/${d.curso.slug}/`}>{d.curso.nombre}</a>
-						</dt>
-						<dd>{formatearPrecio(d.precio)}</dd>
-					</div>
-				))
+				paquete.cursos.map((c, i) => {
+					const parte = paquete.desglose.find((d) => d.curso.slug === c.slug);
+					return (
+						<li>
+							<span class="paquete__paso">{i + 1}</span>
+							<a href={`/cursos/${c.slug}/`}>{c.nombre}</a>
+							{conPrecio && parte && <span class="paquete__monto">{formatearPrecio(parte.precio)}</span>}
+						</li>
+					);
+				})
 			}
-			<div class="paquete__total">
-				<dt>Total de la ruta</dt>
-				<dd>{formatearPrecio(paquete.precio)}</dd>
-			</div>
-		</dl>
-		<p class="paquete__separado">
-			Por separado {formatearPrecio(paquete.precioSeparado)}. Diferencia de {formatearPrecio(ahorro)}.
-		</p>
+		</ol>
+		{
+			conPrecio ? (
+				<p class="paquete__total">
+					<span>Total de la ruta</span>
+					<strong>{formatearPrecio(paquete.precio as number)}</strong>
+				</p>
+			) : (
+				<p class="paquete__total">
+					<span>Valor preferente</span>
+					<strong>Consultar por WhatsApp</strong>
+				</p>
+			)
+		}
 		<BotonWhatsapp mensaje={paquete.mensajeWhatsapp} texto="Consultar por la ruta" secundario />
 	</div>
 </article>
@@ -51,7 +60,7 @@ const ahorro = paquete.precioSeparado - paquete.precio;
 		gap: 1.5rem 3rem;
 		padding: 1.75rem;
 		border: 1px solid var(--linea);
-		border-left: 3px solid var(--naranja);
+		border-left: 3px solid var(--acento);
 		background: var(--blanco);
 	}
 	@media (min-width: 52rem) {
@@ -64,7 +73,7 @@ const ahorro = paquete.precioSeparado - paquete.precio;
 		font-weight: 600;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
-		color: var(--naranja-texto);
+		color: var(--acento);
 		margin-bottom: 0.5rem;
 	}
 	.paquete__nombre {
@@ -77,32 +86,43 @@ const ahorro = paquete.precioSeparado - paquete.precio;
 		font-size: 0.93rem;
 		color: var(--gris);
 	}
-	.paquete__precio dl {
+	.paquete__cursos {
+		list-style: none;
 		margin: 0;
 		border-top: 1px solid var(--linea);
 	}
-	.paquete__precio dl div {
+	.paquete__cursos li {
 		display: flex;
-		justify-content: space-between;
-		gap: 1rem;
+		align-items: baseline;
+		gap: 0.75rem;
 		padding-block: 0.55rem;
 		border-bottom: 1px solid var(--linea);
 	}
-	.paquete__precio dd {
-		margin: 0;
+	.paquete__paso {
+		font-family: var(--fuente-titulos);
+		color: var(--acento);
+		min-width: 1ch;
+	}
+	.paquete__monto {
+		margin-left: auto;
 		font-variant-numeric: tabular-nums;
 	}
 	.paquete__total {
+		display: grid;
+		gap: 0.15rem;
+		margin: 0.9rem 0 1.1rem;
+	}
+	.paquete__total span {
+		font-size: 0.85rem;
 		font-weight: 600;
-	}
-	.paquete__total dd {
-		font-family: var(--fuente-titulos);
-		font-size: 1.35rem;
-		line-height: 1.2;
-	}
-	.paquete__separado {
-		font-size: 0.9rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
 		color: var(--gris);
-		margin: 0.75rem 0 1rem;
+	}
+	.paquete__total strong {
+		font-family: var(--fuente-titulos);
+		font-weight: 500;
+		font-size: 1.35rem;
+		line-height: 1.25;
 	}
 </style>

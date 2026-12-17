@@ -49,7 +49,10 @@ const ficha: { dato: string; valor: string }[] = [
 	...(curso.lugarEmbarque ? [{ dato: 'Embarque', valor: curso.lugarEmbarque }] : []),
 	{ dato: 'Grupo', valor: `Máximo ${curso.cuposMaximos} alumnos por curso` },
 	...(curso.material ? [{ dato: 'Material', valor: curso.material }] : []),
-	{ dato: 'Examen', valor: 'Ante la Autoridad Marítima, con Clave Única. Arancel de 9 USD.' },
+	{
+		dato: 'Examen',
+		valor: `${curso.notaExamen ? `${curso.notaExamen} ` : ''}Ante la Autoridad Marítima, con Clave Única. El arancel lo fija la Autoridad Marítima y lo paga el alumno directamente.`,
+	},
 ];
 
 const secciones = [
@@ -294,7 +297,7 @@ const secciones = [
 					Marítima.
 				</p>
 			</header>
-			<ComoFunciona asistenciaMinima={curso.asistenciaMinima} evaluacionPorUnidad={curso.programaCompleto} />
+			<ComoFunciona asistenciaMinima={curso.asistenciaMinima} evaluacionPorUnidad={curso.programaCompleto} notaExamen={curso.notaExamen} />
 			{curso.sesionesTeoricas && <p class="metodologia">{comunes.metodologia}</p>}
 		</div>
 	</section>
@@ -365,7 +368,7 @@ const secciones = [
 	/* Ficha técnica */
 	.ficha {
 		border: 1px solid var(--linea);
-		border-top: 3px solid var(--naranja);
+		border-top: 3px solid var(--acento);
 		padding: 1.25rem 1.5rem 0.5rem;
 	}
 	.ficha__precio {
@@ -432,11 +435,11 @@ const secciones = [
 		white-space: nowrap;
 		font-size: 0.92rem;
 		font-weight: 500;
-		color: var(--azul);
+		color: var(--azul-profundo);
 		text-decoration: none;
 	}
 	.secciones a:hover {
-		box-shadow: inset 0 -2px 0 var(--naranja);
+		box-shadow: inset 0 -2px 0 var(--acento);
 	}
 	.seccion {
 		scroll-margin-top: calc(var(--cabecera) + 3rem);
@@ -460,8 +463,8 @@ const secciones = [
 	}
 	.dictado {
 		padding: 1.25rem 1.5rem;
-		background: var(--fondo-alterno);
-		border-top: 3px solid var(--naranja);
+		background: var(--crema);
+		border-top: 3px solid var(--acento);
 	}
 	.dictado h3 {
 		font-size: 1.15rem;
@@ -499,7 +502,7 @@ const secciones = [
 	}
 	.temas__lista {
 		list-style: none;
-		border-top: 2px solid var(--azul);
+		border-top: 2px solid var(--azul-profundo);
 	}
 	.temas__lista li {
 		display: flex;
@@ -511,13 +514,13 @@ const secciones = [
 	.temas__num {
 		font-family: var(--fuente-titulos);
 		font-weight: 600;
-		color: var(--naranja);
+		color: var(--acento);
 		min-width: 1.75rem;
 	}
 	.temas__nota {
 		padding: 1.5rem;
 		border: 1px solid var(--linea);
-		border-left: 3px solid var(--naranja);
+		border-left: 3px solid var(--acento);
 	}
 
 	/* Práctica */
@@ -536,7 +539,7 @@ const secciones = [
 	}
 	.etapas {
 		margin: 0;
-		border-top: 2px solid var(--azul);
+		border-top: 2px solid var(--azul-profundo);
 		max-width: 46rem;
 	}
 	.etapas div {
@@ -576,7 +579,7 @@ const secciones = [
 	.requisitos li {
 		padding: 1.25rem;
 		border: 1px solid var(--linea);
-		border-top: 3px solid var(--azul);
+		border-top: 3px solid var(--azul-profundo);
 	}
 	.requisitos__num {
 		display: block;
@@ -584,7 +587,7 @@ const secciones = [
 		font-weight: 600;
 		font-size: 1.6rem;
 		line-height: 1;
-		color: var(--naranja);
+		color: var(--acento);
 		margin-bottom: 0.6rem;
 	}
 

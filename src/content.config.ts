@@ -74,6 +74,8 @@ const cursos = defineCollection({
 		material: z.string().optional(),
 		/** Requisito de asistencia para que la Escuela inscriba al alumno en la nómina del examen. */
 		asistenciaMinima: oPendiente(z.string()),
+		/** Precisión sobre cómo se rinde el examen de este curso, cuando la hay. */
+		notaExamen: z.string().optional(),
 		/** Programa por unidades. Vacío cuando todavía no existe. */
 		unidades: z.array(unidad).default([]),
 		/** Temas generales, solo cuando el programa por unidades aún no existe. */
@@ -104,6 +106,8 @@ const cohortes = defineCollection({
 			precio: z.number().int().positive(),
 			estado: z.enum(['abierto', 'cerrado', 'proximamente']),
 			orden: z.number().int().default(0),
+			/** true no publica la cohorte. Lo usa la plantilla _plantilla.md. */
+			borrador: z.boolean().default(false),
 		})
 		.refine((c) => c.cuposDisponibles <= c.cuposTotales, {
 			message: 'cuposDisponibles no puede superar cuposTotales',
@@ -122,18 +126,27 @@ const paquetes = defineCollection({
 			descripcion: z.string(),
 			/** En el orden en que se cursan. */
 			cursos: z.array(reference('cursos')).min(2),
-			precio: z.number().int().positive(),
-			precioSeparado: z.number().int().positive(),
-			/** Cuánto del precio del paquete corresponde a cada curso. */
-			desglose: z.array(z.object({ curso: reference('cursos'), precio: z.number().int().positive() })),
+			/**
+			 * Monto entero, o un marcador PENDIENTE_* mientras el precio esté en
+			 * revisión. Con marcador, la tarjeta no publica ningún monto e invita a
+			 * consultar por WhatsApp.
+			 */
+			precio: oPendiente(z.number().int().positive()),
+			/** Cuánto del precio del paquete corresponde a cada curso. Solo con precio confirmado. */
+			desglose: z
+				.array(z.object({ curso: reference('cursos'), precio: z.number().int().positive() }))
+				.default([]),
 			condiciones: z.array(oPendiente(z.string())).default([]),
 			mensajeWhatsapp: z.string(),
 			orden: z.number().int(),
 			activo: z.boolean().default(true),
 		})
-		.refine((p) => p.desglose.reduce((s, d) => s + d.precio, 0) === p.precio, {
-			message: 'El desglose debe sumar el precio del paquete',
-		}),
+		.refine(
+			(p) =>
+				p.desglose.length === 0 ||
+				(typeof p.precio === 'number' && p.desglose.reduce((s, d) => s + d.precio, 0) === p.precio),
+			{ message: 'El desglose debe sumar el precio del paquete, y solo se admite con precio confirmado' },
+		),
 });
 
 export const collections = { cursos, cohortes, paquetes };

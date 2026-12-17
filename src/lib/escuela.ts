@@ -5,7 +5,7 @@ export const escuela = {
 	nombreCorto: 'Capitán Christiansen',
 	dominio: 'capitanchristiansen.cl',
 	ciudad: 'Valparaíso',
-	correo: 'info@capitanchristiansen.cl',
+	// Sin correo publicado: el dominio del correo está sin confirmar. Solo WhatsApp.
 	whatsappVisible: '+56 9 4467 9294',
 	instagram: { usuario: '@capchristiansen', url: 'https://www.instagram.com/capchristiansen/' },
 	instructor: { nombre: 'Hernán Magnatera', cargo: 'Capitán de Alta Mar' },
@@ -22,5 +22,6 @@ export const comunes = {
 		'Con eso la Escuela inscribe al alumno en la nómina oficial que presenta ante la Autoridad Marítima.',
 	examen:
 		'Se rinde ante la Autoridad Marítima en su plataforma oficial, con Clave Única. La aprobación y la emisión de la licencia dependen de la Autoridad Marítima.',
-	arancelExamen: 'El arancel del examen es de 9 USD, puede variar según la capitanía de puerto y lo paga el alumno directamente a la Autoridad Marítima al momento de rendirlo.',
+	arancelExamen:
+		'El examen se rinde ante la Autoridad Marítima con Clave Única. El arancel lo fija la Autoridad Marítima y lo paga el alumno directamente.',
 } as const;

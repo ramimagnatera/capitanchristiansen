@@ -46,7 +46,7 @@ const preguntas: { pregunta: string; respuesta: string }[] = [
 	{
 		pregunta: '¿Cómo es el examen?',
 		respuesta:
-			'Se rinde ante la Autoridad Marítima en su plataforma oficial, con Clave Única.',
+			'Se rinde ante la Autoridad Marítima en su plataforma oficial, con Clave Única. El examen de Patrón Deportivo de Bahía se rinde solo en línea, en la plataforma de la Armada.',
 	},
 	{
 		pregunta: '¿Cuánto cuesta el examen?',
@@ -72,7 +72,7 @@ const faq = {
 
 <Base
 	titulo="Contacto y preguntas frecuentes · Escuela Náutica Capitán Christiansen"
-	descripcion="Consulta por los cursos de licencia náutica en Valparaíso por WhatsApp o correo. Requisitos, prácticas, asistencia y examen ante la Autoridad Marítima."
+	descripcion="Consulta por los cursos de licencia náutica en Valparaíso por WhatsApp. Requisitos, prácticas, asistencia y examen ante la Autoridad Marítima."
 	jsonLd={[faq]}
 >
 	<section class="banda banda--oscura banda--carta">
@@ -89,10 +89,6 @@ const faq = {
 				<div>
 					<dt>WhatsApp</dt>
 					<dd>{escuela.whatsappVisible}</dd>
-				</div>
-				<div>
-					<dt>Correo</dt>
-					<dd><a href={`mailto:${escuela.correo}`}>{escuela.correo}</a></dd>
 				</div>
 				<div>
 					<dt>Instagram</dt>
@@ -184,7 +180,7 @@ const faq = {
 		font-family: var(--fuente-cuerpo);
 		font-size: 1.5rem;
 		line-height: 1;
-		color: var(--naranja-texto);
+		color: var(--acento);
 	}
 	.pregunta[open] summary::after {
 		content: '−';

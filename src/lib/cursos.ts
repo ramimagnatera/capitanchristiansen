@@ -34,7 +34,7 @@ export async function obtenerCohortes(cursoSlug?: string): Promise<Cohorte[]> {
 	const hoy = new Date();
 	hoy.setUTCHours(0, 0, 0, 0);
 	const cursos = await cursosPorSlug();
-	const entradas = await getCollection('cohortes');
+	const entradas = await getCollection('cohortes', ({ data }) => !data.borrador);
 	return entradas
 		.map(({ id, data }) => {
 			const curso = cursos.get(data.curso.id);

@@ -1,29 +1,28 @@
 /*
- * Identidad visual (brief, sección 7). Colores tomados del logo: azul profundo
- * para texto y estructura, naranja salvavidas como único acento, fondo blanco.
+ * Identidad visual (brief, sección 7). Predomina el azul profundo; blanco y
+ * crema como fondos claros; café dorado como único acento.
+ *
+ * Contraste: café dorado da 7,3:1 sobre blanco y 6,2:1 sobre crema, pero solo
+ * 2:1 sobre azul profundo. Por eso --acento cambia a crema en los contextos
+ * oscuros (.banda--oscura, .pie, .paso--final) y vuelve a café en las
+ * superficies blancas que van dentro de ellos.
  */
 :root {
-	--azul: #0b2a45;
-	--azul-medio: #1b5085;
-	--naranja: #e2541b;
-	/* Naranja oscurecido para texto chico: contraste 5:1 sobre blanco. */
-	--naranja-texto: #b4410f;
-	/* Naranja aclarado para texto chico sobre azul. */
-	--naranja-claro: #f4875a;
-	--azul-noche: #071d31;
-	--gris: #4b5b6b;
+	--azul-profundo: #0f2c44;
+	--azul-logo: #1b5085;
+	--crema: #f2eedc;
+	--cafe-dorado: #6b5312;
+	--gris: #5a5a5a;
 	--blanco: #ffffff;
-	--fondo: #ffffff;
-	--fondo-alterno: #eef2f5;
 
-	--linea: #d5dde4;
+	--acento: var(--cafe-dorado);
+	--fondo: var(--blanco);
+	--linea: rgb(15 44 68 / 0.16);
 	--linea-oscura: rgb(255 255 255 / 0.18);
-	--blanco-suave: rgb(255 255 255 / 0.76);
+	--blanco-suave: rgb(255 255 255 / 0.78);
 	--azul-velo: rgb(27 80 133 / 0.06);
-	--sombra: 0 1px 2px rgb(11 42 69 / 0.06), 0 6px 20px rgb(11 42 69 / 0.06);
 
-	--logo-azul: var(--azul);
-	--logo-naranja: var(--naranja);
+	--logo-acento: var(--cafe-dorado);
 
 	--fuente-titulos: 'Fraunces', Georgia, 'Times New Roman', serif;
 	--fuente-cuerpo: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -63,7 +62,7 @@ html {
 body {
 	margin: 0;
 	background: var(--fondo);
-	color: var(--azul);
+	color: var(--azul-profundo);
 	font-family: var(--fuente-cuerpo);
 	font-size: 1rem;
 	line-height: 1.6;
@@ -104,7 +103,7 @@ p {
 }
 
 a {
-	color: var(--azul-medio);
+	color: var(--azul-logo);
 	text-underline-offset: 0.18em;
 	text-decoration-thickness: 1px;
 }
@@ -113,7 +112,7 @@ a:hover {
 }
 
 :focus-visible {
-	outline: 2px solid var(--naranja);
+	outline: 2px solid var(--acento);
 	outline-offset: 3px;
 }
 
@@ -143,7 +142,7 @@ ol {
 	left: var(--margen);
 	top: -3rem;
 	z-index: 100;
-	background: var(--azul);
+	background: var(--azul-profundo);
 	color: var(--blanco);
 	padding: 0.5rem 1rem;
 }
@@ -167,12 +166,12 @@ ol {
 	background: var(--fondo);
 }
 .banda--alterna {
-	background: var(--fondo-alterno);
+	background: var(--crema);
 }
 .banda--oscura {
-	background: var(--azul);
+	background: var(--azul-profundo);
 	color: var(--blanco);
-	--logo-azul: var(--azul);
+	--acento: var(--crema);
 }
 .banda--oscura :where(a:not(.boton)) {
 	color: var(--blanco);
@@ -195,48 +194,35 @@ ol {
 	font-weight: 600;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
-	color: var(--naranja-texto);
+	color: var(--acento);
 	margin-bottom: 0.75rem;
 }
 .banda--oscura .antetitulo {
-	color: var(--naranja-claro);
+	color: var(--acento);
 }
 
 /* Portadas: azul con fondo de carta náutica de la bahía de Valparaíso. */
 .banda--carta {
-	background: var(--azul) url(/img/carta.svg) center / cover no-repeat;
+	background: var(--azul-profundo) url(/img/carta.svg) center / cover no-repeat;
 }
 
 /* Tarjeta blanca dentro de una banda azul: recupera los colores de fondo claro. */
 .banda--oscura .superficie {
 	background: var(--blanco);
-	color: var(--azul);
+	color: var(--azul-profundo);
+	--acento: var(--cafe-dorado);
 }
 .banda--oscura .superficie :where(a:not(.boton)) {
-	color: var(--azul-medio);
+	color: var(--azul-logo);
 }
 .banda--oscura .superficie .boton {
-	background: var(--azul);
-	border-color: var(--azul);
+	background: var(--azul-profundo);
+	border-color: var(--azul-profundo);
 	color: var(--blanco);
 }
 .banda--oscura .superficie .boton:hover {
-	background: var(--azul-medio);
-	border-color: var(--azul-medio);
-}
-
-/* Superficies que se despegan del fondo. */
-.tarjeta,
-.paquete,
-.proximo,
-.modalidad,
-.paso,
-.fecha,
-.ficha,
-.dictado,
-.requisitos li,
-.comparacion table {
-	box-shadow: var(--sombra);
+	background: var(--azul-logo);
+	border-color: var(--azul-logo);
 }
 
 .entrada {
@@ -271,9 +257,9 @@ ol {
 	gap: 0.5em;
 	min-height: 2.9rem;
 	padding: 0.65rem 1.35rem;
-	border: 1px solid var(--azul);
+	border: 1px solid var(--azul-profundo);
 	border-radius: var(--radio);
-	background: var(--azul);
+	background: var(--azul-profundo);
 	color: var(--blanco);
 	font: 600 0.98rem/1.2 var(--fuente-cuerpo);
 	text-decoration: none;
@@ -281,22 +267,22 @@ ol {
 	transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 .boton:hover {
-	background: var(--azul-medio);
-	border-color: var(--azul-medio);
+	background: var(--azul-logo);
+	border-color: var(--azul-logo);
 }
 .boton--secundario {
 	background: transparent;
-	color: var(--azul);
+	color: var(--azul-profundo);
 }
 .boton--secundario:hover {
-	background: var(--azul);
+	background: var(--azul-profundo);
 	color: var(--blanco);
 }
 
 .banda--oscura .boton {
 	background: var(--blanco);
 	border-color: var(--blanco);
-	color: var(--azul);
+	color: var(--azul-profundo);
 }
 .banda--oscura .boton:hover {
 	background: transparent;
@@ -332,13 +318,13 @@ ol {
 	font: 600 0.78em/1.3 ui-monospace, 'Cascadia Mono', Consolas, monospace;
 	letter-spacing: 0;
 	padding: 0.1em 0.4em;
-	border: 1px dashed var(--naranja-texto);
-	color: var(--naranja-texto);
-	background: rgb(226 84 27 / 0.07);
+	border: 1px dashed var(--acento);
+	color: var(--acento);
+	background: rgb(107 83 18 / 0.08);
 	word-break: break-all;
 }
 .banda--oscura .pendiente {
-	border-color: var(--naranja);
+	border-color: var(--acento);
 	color: var(--blanco);
 }
 

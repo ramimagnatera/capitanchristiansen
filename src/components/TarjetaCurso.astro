@@ -24,7 +24,7 @@ const url = `/cursos/${curso.slug}/`;
 	</dl>
 	<div class="tarjeta__pie">
 		<span class="tarjeta__precio">{formatearPrecio(curso.precio)}</span>
-		<a class="enlace-flecha" href={url} aria-label={`Ver el programa de ${curso.nombre}`}>Ver programa</a>
+		<a class="enlace-flecha" href={url}>Ver programa<span class="visualmente-oculto"> de {curso.nombre}</span></a>
 	</div>
 </article>
 
@@ -34,7 +34,7 @@ const url = `/cursos/${curso.slug}/`;
 		flex-direction: column;
 		padding: 1.5rem;
 		border: 1px solid var(--linea);
-		border-top: 3px solid var(--naranja);
+		border-top: 3px solid var(--acento);
 		background: var(--blanco);
 	}
 	.tarjeta__sigla {
@@ -42,7 +42,7 @@ const url = `/cursos/${curso.slug}/`;
 		font-weight: 600;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
-		color: var(--naranja-texto);
+		color: var(--acento);
 		margin-bottom: 0.5rem;
 	}
 	.tarjeta__nombre {
